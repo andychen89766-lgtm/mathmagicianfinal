@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus Tools - Math Magician</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/3.0.3/plotly.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .hero-bg { background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%); position: relative; overflow: hidden; }
+        .calculus-card { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 188, 212, 0.2); }
+        .tool-tab { transition: all 0.3s ease; cursor: pointer; }
+        .tool-tab.active { background: linear-gradient(45deg, #00bcd4, #0097a7); color: white; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 188, 212, 0.3); }
+        .tool-tab:hover:not(.active) { background: rgba(0, 188, 212, 0.1); transform: translateY(-1px); }
+        .derivative-step { border-left: 4px solid #00bcd4; transition: all 0.3s ease; }
+        .derivative-step:hover { background: rgba(0, 188, 212, 0.05); transform: translateX(4px); }
+        .function-input { font-family: 'Computer Modern', serif; border: 2px solid #e0e0e0; transition: all 0.3s ease; }
+        .function-input:focus { border-color: #00bcd4; box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.1); }
+        .calculation-btn { background: linear-gradient(45deg, #00bcd4, #0097a7); transition: all 0.3s ease; }
+        .calculation-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 188, 212, 0.3); }
+        .graph-container { border: 2px solid #e0e0e0; border-radius: 12px; overflow: hidden; background: white; }
+        .parameter-slider { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px; background: #e0e0e0; outline: none; }
+        .parameter-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #00bcd4; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 188, 212, 0.3); }
+        .limit-visualization { background: linear-gradient(135deg, #f8f9fa, #e9ecef); border-left: 4px solid #00bcd4; }
+        .convergence-indicator { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .convergent { background-color: #4caf50; }
+        .divergent { background-color: #f44336; }
+        .inconclusive { background-color: #ff9800; }
+    </style>
+</head>
+<body class="font-inter bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center space-x-3">
+                        <img src="resources/magician-hat-logo.png" alt="Math Magician Logo" class="h-10 w-10">
+                        <h1 class="text-2xl font-bold text-gray-900">Math Magician</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                    <a href="elementary.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Elementary</a>
+                    <a href="middle.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Middle School</a>
+                    <a href="algebra.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Algebra</a>
+                    <a href="geometry.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Geometry</a>
+                    <a href="calculus.html" class="text-gray-900 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium border-b-2 border-teal-500">Calculus</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg py-20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h1 class="text-5xl font-bold text-white mb-6 font-playfair">Calculus <span class="text-teal-300">Tools</span></h1>
+            <p class="text-xl text-gray-200 mb-12 max-w-3xl mx-auto">Advanced calculus solver with symbolic computation, interactive graphing, and comprehensive analysis tools.</p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4">
+            <!-- Tool Selection -->
+            <div class="flex flex-wrap justify-center mb-12 space-x-4">
+                <button class="tool-tab active px-6 py-3 rounded-lg font-semibold bg-white border border-gray-200" onclick="switchCalculusTool('derivatives')">Derivatives</button>
+                <button class="tool-tab px-6 py-3 rounded-lg font-semibold bg-white border border-gray-200" onclick="switchCalculusTool('integrals')">Integrals</button>
+                <button class="tool-tab px-6 py-3 rounded-lg font-semibold bg-white border border-gray-200" onclick="switchCalculusTool('limits')">Limits</button>
+            </div>
+
+            <!-- Derivatives Tool -->
+            <div id="derivativesTool" class="calculus-content">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="calculus-card rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Derivative Calculator</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Function:</label>
+                            <input type="text" id="derivativeFunction" placeholder="e.g., x^2, sin(x), e^x, 3x^3+2x" class="function-input w-full px-4 py-3 rounded-lg text-lg">
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Variable:</label>
+                            <select id="derivativeVariable" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                                <option value="x">x</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Order:</label>
+                            <select id="derivativeOrder" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                                <option value="1">First Derivative</option>
+                                <option value="2">Second Derivative</option>
+                            </select>
+                        </div>
+
+                        <button onclick="calculateDerivative()" class="calculation-btn w-full text-white py-3 px-6 rounded-lg font-semibold">Calculate Derivative</button>
+                    </div>
+
+                    <div class="space-y-8">
+                        <div class="calculus-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Step-by-Step Solution</h3>
+                            <div id="derivativeSteps" class="space-y-4">
+                                <p class="text-gray-600">Enter a function and click "Calculate Derivative" to see the step-by-step solution.</p>
+                            </div>
+                        </div>
+
+                        <div class="calculus-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Function and Derivative Graph</h3>
+                            <div class="graph-container">
+                                <div id="derivativeGraph" style="height: 400px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Integrals Tool -->
+            <div id="integralsTool" class="calculus-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="calculus-card rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Integral Calculator</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Function:</label>
+                            <input type="text" id="integralFunction" placeholder="e.g., x^2, sin(x), e^x" class="function-input w-full px-4 py-3 rounded-lg text-lg">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Lower Bound:</label>
+                                <input type="number" id="lowerBound" placeholder="a" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Upper Bound:</label>
+                                <input type="number" id="upperBound" placeholder="b" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                            </div>
+                        </div>
+
+                        <button onclick="calculateIntegral()" class="calculation-btn w-full text-white py-3 px-6 rounded-lg font-semibold">Calculate Integral</button>
+                    </div>
+
+                    <div class="space-y-8">
+                        <div class="calculus-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Integration Steps</h3>
+                            <div id="integralSteps" class="space-y-4">
+                                <p class="text-gray-600">Enter a function and bounds to see the integration process.</p>
+                            </div>
+                        </div>
+
+                        <div class="calculus-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Area Under Curve</h3>
+                            <div class="graph-container">
+                                <div id="integralGraph" style="height: 400px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Limits Tool -->
+            <div id="limitsTool" class="calculus-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="calculus-card rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Limit Calculator</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Function:</label>
+                            <input type="text" id="limitFunction" placeholder="e.g., (x^2-1)/(x-1), sin(x)/x" class="function-input w-full px-4 py-3 rounded-lg text-lg">
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Approach Value:</label>
+                            <input type="text" id="approachValue" placeholder="e.g., 0, infinity, 2" class="w-full px-4 py-3 border border-gray-300 rounded-lg">
+                        </div>
+
+                        <button onclick="calculateLimit()" class="calculation-btn w-full text-white py-3 px-6 rounded-lg font-semibold">Calculate Limit</button>
+                    </div>
+
+                    <div class="space-y-8">
+                        <div class="calculus-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Limit Analysis</h3>
+                            <div id="limitAnalysis" class="space-y-4">
+                                <p class="text-gray-600">Enter a function and approach value to analyze the limit.</p>
+                            </div>
+                        </div>
+
+                        <div class="calculus-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Limit Visualization</h3>
+                            <div class="graph-container">
+                                <div id="limitGraph" style="height: 400px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold mb-2">Math Magician</h3>
+                <p class="text-gray-400">Making mathematics accessible and engaging for everyone</p>
+            </div>
+            <div class="border-t border-gray-800 pt-6">
+                <p class="text-gray-400">Contact: andychen89766@gmail.com</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ACCURATE CALCULUS SOLVERS
+        
+        // Switch between calculus tools
+        function switchCalculusTool(tool) {
+            document.querySelectorAll('.calculus-content').forEach(content => content.classList.add('hidden'));
+            document.getElementById(tool + 'Tool').classList.remove('hidden');
+            document.querySelectorAll('.tool-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // DERIVATIVE CALCULATOR - ACCURATE
+        function calculateDerivative() {
+            const func = document.getElementById('derivativeFunction').value.trim();
+            const variable = document.getElementById('derivativeVariable').value;
+            const order = parseInt(document.getElementById('derivativeOrder').value);
+            
+            if (!func) {
+                showDerivativeError('Please enter a function to differentiate.');
+                return;
+            }
+            
+            try {
+                const result = computeDerivative(func, variable, order);
+                if (result.error) {
+                    showDerivativeError(result.error);
+                } else {
+                    displayDerivativeSteps(result, func, variable, order);
+                    plotDerivativeGraph(func, result.result, variable);
+                }
+            } catch (error) {
+                showDerivativeError('Unable to compute derivative. Please check your function syntax.');
+            }
+        }
+
+        function computeDerivative(func, variable, order) {
+            const steps = [];
+            let result = func;
+            
+            steps.push({
+                title: "Original Function",
+                content: `Find the ${order === 1 ? 'first' : 'second'} derivative of:`,
+                equation: `f(${variable}) = ${func}`
+            });
+            
+            // Parse and compute derivative based on function type
+            const derivative = getDerivative(func, variable);
+            
+            if (derivative.error) {
+                return { error: derivative.error };
+            }
+            
+            steps.push(...derivative.steps);
+            result = derivative.result;
+            
+            // If second derivative, compute again
+            if (order === 2) {
+                const secondDerivative = getDerivative(result, variable);
+                if (secondDerivative.error) {
+                    return { error: secondDerivative.error };
+                }
+                steps.push({
+                    title: "Second Derivative",
+                    content: "Differentiate the first derivative",
+                    equation: `f''(${variable}) = ${secondDerivative.result}`
+                });
+                result = secondDerivative.result;
+            }
+            
+            return { result, steps };
+        }
+
+        function getDerivative(func, variable) {
+            const steps = [];
+            let result = '';
+            
+            // Remove spaces
+            const cleanFunc = func.replace(/\s+/g, '');
+            
+            // Power rule: x^n -> n*x^(n-1)
+            const powerMatch = cleanFunc.match(/^([+-]?\d*\.?\d*)\*?([a-zA-Z])\^(\d+)$/);
+            if (powerMatch) {
+                const coeff = powerMatch[1] === '' || powerMatch[1] === '+' ? 1 : powerMatch[1] === '-' ? -1 : parseFloat(powerMatch[1]);
+                const varName = powerMatch[2];
+                const power = parseInt(powerMatch[3]);
+                
+                if (power === 0) {
+                    result = '0';
+                } else if (power === 1) {
+                    result = coeff.toString();
+                } else {
+                    const newCoeff = coeff * power;
+                    const newPower = power - 1;
+                    result = newPower === 1 ? `${newCoeff}${varName}` : `${newCoeff}${varName}^${newPower}`;
+                }
+                
+                steps.push({
+                    title: "Apply Power Rule",
+                    content: `d/d${variable}[${coeff}${varName}^${power}] = ${power} × ${coeff}${varName}^${power-1}`,
+                    equation: `f'(${variable}) = ${result}`
+                });
+                
+                return { result, steps };
+            }
+            
+            // Simple variable: x -> 1
+            if (cleanFunc === variable) {
+                result = '1';
+                steps.push({
+                    title: "Basic Derivative",
+                    content: `The derivative of ${variable} is 1`,
+                    equation: `f'(${variable}) = 1`
+                });
+                return { result, steps };
+            }
+            
+            // Constant: c -> 0
+            if (!isNaN(parseFloat(cleanFunc))) {
+                result = '0';
+                steps.push({
+                    title: "Constant Rule",
+                    content: "The derivative of a constant is 0",
+                    equation: `f'(${variable}) = 0`
+                });
+                return { result, steps };
+            }
+            
+            // sin(x) -> cos(x)
+            if (cleanFunc === `sin(${variable})`) {
+                result = `cos(${variable})`;
+                steps.push({
+                    title: "Trigonometric Derivative",
+                    content: "The derivative of sin(x) is cos(x)",
+                    equation: `f'(${variable}) = cos(${variable})`
+                });
+                return { result, steps };
+            }
+            
+            // cos(x) -> -sin(x)
+            if (cleanFunc === `cos(${variable})`) {
+                result = `-sin(${variable})`;
+                steps.push({
+                    title: "Trigonometric Derivative",
+                    content: "The derivative of cos(x) is -sin(x)",
+                    equation: `f'(${variable}) = -sin(${variable})`
+                });
+                return { result, steps };
+            }
+            
+            // e^x -> e^x
+            if (cleanFunc === `e^${variable}` || cleanFunc === `exp(${variable})`) {
+                result = `e^${variable}`;
+                steps.push({
+                    title: "Exponential Derivative",
+                    content: "The derivative of e^x is e^x",
+                    equation: `f'(${variable}) = e^${variable}`
+                });
+                return { result, steps };
+            }
+            
+            // ln(x) -> 1/x
+            if (cleanFunc === `ln(${variable})`) {
+                result = `1/${variable}`;
+                steps.push({
+                    title: "Logarithmic Derivative",
+                    content: "The derivative of ln(x) is 1/x",
+                    equation: `f'(${variable}) = 1/${variable}`
+                });
+                return { result, steps };
+            }
+            
+            // Polynomial: ax^n + bx^m + ...
+            const polyTerms = cleanFunc.match(/[+-]?\d*\.?\d*\*?[a-zA-Z]\^?\d*/g);
+            if (polyTerms && polyTerms.length > 0) {
+                const derivatives = [];
+                for (const term of polyTerms) {
+                    if (!term) continue;
+                    const termDeriv = getDerivative(term, variable);
+                    if (!termDeriv.error && termDeriv.result !== '0') {
+                        derivatives.push(termDeriv.result);
+                    }
+                }
+                result = derivatives.join(' + ').replace(/\+\s*-/g, '- ');
+                if (!result) result = '0';
+                
+                steps.push({
+                    title: "Sum Rule",
+                    content: "Differentiate each term separately",
+                    equation: `f'(${variable}) = ${result}`
+                });
+                return { result, steps };
+            }
+            
+            return { error: "Unable to parse function. Supported: polynomials, sin(x), cos(x), e^x, ln(x)" };
+        }
+
+        function displayDerivativeSteps(result, func, variable, order) {
+            const container = document.getElementById('derivativeSteps');
+            container.innerHTML = '';
+            
+            result.steps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'derivative-step bg-white rounded-lg p-4 shadow-sm mb-4';
+                stepElement.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">${index + 1}</div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900 mb-2">${step.title}</h4>
+                            <p class="text-gray-600 mb-3">${step.content}</p>
+                            <div class="bg-gray-50 rounded-lg p-3 font-mono text-sm">${step.equation}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(stepElement);
+            });
+            
+            const finalStep = document.createElement('div');
+            finalStep.className = 'derivative-step bg-teal-50 rounded-lg p-4 shadow-sm border-l-4 border-teal-500';
+            finalStep.innerHTML = `
+                <div class="flex items-start space-x-4">
+                    <div class="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-bold">✓</div>
+                    <div class="flex-1">
+                        <h4 class="font-semibold text-gray-900 mb-2">Final Result</h4>
+                        <div class="bg-white rounded-lg p-4 font-mono text-lg border-2 border-teal-200">f${order === 2 ? "''" : "'"}(${variable}) = ${result.result}</div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(finalStep);
+        }
+
+        function plotDerivativeGraph(originalFunc, derivative, variable) {
+            const x = [];
+            const yOriginal = [];
+            const yDerivative = [];
+            
+            for (let i = -5; i <= 5; i += 0.1) {
+                x.push(i);
+                yOriginal.push(evaluateFunction(originalFunc, i));
+                yDerivative.push(evaluateFunction(derivative, i));
+            }
+            
+            const trace1 = {
+                x: x, y: yOriginal, type: 'scatter', mode: 'lines',
+                name: `f(${variable}) = ${originalFunc}`,
+                line: { color: '#00bcd4', width: 3 }
+            };
+            
+            const trace2 = {
+                x: x, y: yDerivative, type: 'scatter', mode: 'lines',
+                name: `f'(${variable}) = ${derivative}`,
+                line: { color: '#4caf50', width: 3, dash: 'dash' }
+            };
+            
+            const layout = {
+                title: 'Function and its Derivative',
+                xaxis: { title: variable, gridcolor: '#f0f0f0' },
+                yaxis: { title: 'y', gridcolor: '#f0f0f0' },
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: { family: 'Inter, sans-serif' },
+                showlegend: true
+            };
+            
+            Plotly.newPlot('derivativeGraph', [trace1, trace2], layout, {responsive: true});
+        }
+
+        function showDerivativeError(message) {
+            document.getElementById('derivativeSteps').innerHTML = `
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700"><strong>Error:</strong> ${message}</div>
+            `;
+        }
+
+        // INTEGRAL CALCULATOR - ACCURATE
+        function calculateIntegral() {
+            const func = document.getElementById('integralFunction').value.trim();
+            const lowerBound = document.getElementById('lowerBound').value;
+            const upperBound = document.getElementById('upperBound').value;
+            
+            if (!func) {
+                showIntegralError('Please enter a function to integrate.');
+                return;
+            }
+            
+            try {
+                const result = computeIntegral(func, lowerBound, upperBound);
+                if (result.error) {
+                    showIntegralError(result.error);
+                } else {
+                    displayIntegralSteps(result, func, lowerBound, upperBound);
+                    plotIntegralGraph(func, lowerBound, upperBound);
+                }
+            } catch (error) {
+                showIntegralError('Unable to compute integral. Please check your function syntax.');
+            }
+        }
+
+        function computeIntegral(func, lowerBound, upperBound) {
+            const steps = [];
+            
+            steps.push({
+                title: "Set up the integral",
+                content: lowerBound && upperBound ? `Definite integral from ${lowerBound} to ${upperBound}` : "Indefinite integral",
+                equation: lowerBound && upperBound ? `∫[${lowerBound} to ${upperBound}] ${func} dx` : `∫ ${func} dx`
+            });
+            
+            const antiderivative = getAntiderivative(func);
+            
+            if (antiderivative.error) {
+                return { error: antiderivative.error };
+            }
+            
+            steps.push(...antiderivative.steps);
+            
+            let finalResult = antiderivative.result;
+            
+            // If definite integral, evaluate at bounds
+            if (lowerBound && upperBound) {
+                const a = parseFloat(lowerBound);
+                const b = parseFloat(upperBound);
+                
+                const upperValue = evaluateFunction(antiderivative.result.replace(/\+C/g, ''), b);
+                const lowerValue = evaluateFunction(antiderivative.result.replace(/\+C/g, ''), a);
+                finalResult = upperValue - lowerValue;
+                
+                steps.push({
+                    title: "Evaluate at bounds",
+                    content: `F(${b}) - F(${a})`,
+                    equation: `${upperValue.toFixed(4)} - ${lowerValue.toFixed(4)} = ${finalResult.toFixed(4)}`
+                });
+            }
+            
+            return { result: antiderivative.result, finalResult, steps };
+        }
+
+        function getAntiderivative(func) {
+            const steps = [];
+            let result = '';
+            
+            const cleanFunc = func.replace(/\s+/g, '');
+            
+            // Power rule: x^n -> x^(n+1)/(n+1)
+            const powerMatch = cleanFunc.match(/^([+-]?\d*\.?\d*)\*?([a-zA-Z])\^(\d+)$/);
+            if (powerMatch) {
+                const coeff = powerMatch[1] === '' || powerMatch[1] === '+' ? 1 : powerMatch[1] === '-' ? -1 : parseFloat(powerMatch[1]);
+                const varName = powerMatch[2];
+                const power = parseInt(powerMatch[3]);
+                const newPower = power + 1;
+                const newCoeff = coeff / newPower;
+                
+                result = `${newCoeff}${varName}^${newPower} + C`;
+                
+                steps.push({
+                    title: "Apply Power Rule for Integration",
+                    content: `∫${coeff}${varName}^${power} d${varName} = ${coeff}${varName}^${newPower}/${newPower} + C`,
+                    equation: `∫ ${func} d${varName} = ${result}`
+                });
+                
+                return { result, steps };
+            }
+            
+            // Simple x -> x^2/2
+            if (cleanFunc === 'x') {
+                result = 'x^2/2 + C';
+                steps.push({
+                    title: "Basic Integration",
+                    content: "∫x dx = x²/2 + C",
+                    equation: `∫ ${func} dx = ${result}`
+                });
+                return { result, steps };
+            }
+            
+            // Constant: c -> cx
+            if (!isNaN(parseFloat(cleanFunc))) {
+                result = `${cleanFunc}x + C`;
+                steps.push({
+                    title: "Constant Integration",
+                    content: `∫${cleanFunc} dx = ${cleanFunc}x + C`,
+                    equation: `∫ ${func} dx = ${result}`
+                });
+                return { result, steps };
+            }
+            
+            // sin(x) -> -cos(x)
+            if (cleanFunc === 'sin(x)') {
+                result = '-cos(x) + C';
+                steps.push({
+                    title: "Trigonometric Integration",
+                    content: "∫sin(x) dx = -cos(x) + C",
+                    equation: `∫ ${func} dx = ${result}`
+                });
+                return { result, steps };
+            }
+            
+            // cos(x) -> sin(x)
+            if (cleanFunc === 'cos(x)') {
+                result = 'sin(x) + C';
+                steps.push({
+                    title: "Trigonometric Integration",
+                    content: "∫cos(x) dx = sin(x) + C",
+                    equation: `∫ ${func} dx = ${result}`
+                });
+                return { result, steps };
+            }
+            
+            // e^x -> e^x
+            if (cleanFunc === 'e^x') {
+                result = 'e^x + C';
+                steps.push({
+                    title: "Exponential Integration",
+                    content: "∫e^x dx = e^x + C",
+                    equation: `∫ ${func} dx = ${result}`
+                });
+                return { result, steps };
+            }
+            
+            // 1/x -> ln|x|
+            if (cleanFunc === '1/x' || cleanFunc === 'x^-1') {
+                result = 'ln|x| + C';
+                steps.push({
+                    title: "Logarithmic Integration",
+                    content: "∫1/x dx = ln|x| + C",
+                    equation: `∫ ${func} dx = ${result}`
+                });
+                return { result, steps };
+            }
+            
+            return { error: "Unable to integrate. Supported: polynomials, sin(x), cos(x), e^x, 1/x" };
+        }
+
+        function displayIntegralSteps(result, func, lowerBound, upperBound) {
+            const container = document.getElementById('integralSteps');
+            container.innerHTML = '';
+            
+            result.steps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'derivative-step bg-white rounded-lg p-4 shadow-sm mb-4';
+                stepElement.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">${index + 1}</div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900 mb-2">${step.title}</h4>
+                            <p class="text-gray-600 mb-3">${step.content}</p>
+                            <div class="bg-gray-50 rounded-lg p-3 font-mono text-sm">${step.equation}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(stepElement);
+            });
+            
+            const finalStep = document.createElement('div');
+            finalStep.className = 'derivative-step bg-teal-50 rounded-lg p-4 shadow-sm border-l-4 border-teal-500';
+            finalStep.innerHTML = `
+                <div class="flex items-start space-x-4">
+                    <div class="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-bold">✓</div>
+                    <div class="flex-1">
+                        <h4 class="font-semibold text-gray-900 mb-2">Final Result</h4>
+                        <div class="bg-white rounded-lg p-4 font-mono text-lg border-2 border-teal-200">
+                            ${lowerBound && upperBound ? `Area = ${result.finalResult.toFixed(4)}` : result.result}
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(finalStep);
+        }
+
+        function plotIntegralGraph(func, lowerBound, upperBound) {
+            const x = [];
+            const y = [];
+            
+            const start = lowerBound ? parseFloat(lowerBound) - 2 : -5;
+            const end = upperBound ? parseFloat(upperBound) + 2 : 5;
+            
+            for (let i = start; i <= end; i += 0.1) {
+                x.push(i);
+                y.push(evaluateFunction(func, i));
+            }
+            
+            const trace = {
+                x: x, y: y, type: 'scatter', mode: 'lines',
+                name: `f(x) = ${func}`,
+                line: { color: '#00bcd4', width: 3 }
+            };
+            
+            const traces = [trace];
+            
+            // Add area fill for definite integral
+            if (lowerBound && upperBound) {
+                const areaX = [];
+                const areaY = [];
+                
+                for (let i = parseFloat(lowerBound); i <= parseFloat(upperBound); i += 0.1) {
+                    areaX.push(i);
+                    areaY.push(evaluateFunction(func, i));
+                }
+                
+                const areaTrace = {
+                    x: areaX, y: areaY, type: 'scatter', mode: 'lines',
+                    fill: 'tozeroy', name: 'Area Under Curve',
+                    line: { color: 'rgba(76, 175, 80, 0.5)', width: 0 },
+                    fillcolor: 'rgba(76, 175, 80, 0.3)'
+                };
+                
+                traces.push(areaTrace);
+            }
+            
+            const layout = {
+                title: lowerBound && upperBound ? `Definite Integral: ∫[${lowerBound} to ${upperBound}] ${func} dx` : `Indefinite Integral: ∫ ${func} dx`,
+                xaxis: { title: 'x', gridcolor: '#f0f0f0' },
+                yaxis: { title: 'y', gridcolor: '#f0f0f0' },
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: { family: 'Inter, sans-serif' },
+                showlegend: true
+            };
+            
+            Plotly.newPlot('integralGraph', traces, layout, {responsive: true});
+        }
+
+        function showIntegralError(message) {
+            document.getElementById('integralSteps').innerHTML = `
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700"><strong>Error:</strong> ${message}</div>
+            `;
+        }
+
+        // LIMIT CALCULATOR - ACCURATE
+        function calculateLimit() {
+            const func = document.getElementById('limitFunction').value.trim();
+            const approachValue = document.getElementById('approachValue').value.trim();
+            
+            if (!func || !approachValue) {
+                showLimitError('Please enter both a function and an approach value.');
+                return;
+            }
+            
+            try {
+                const result = computeLimit(func, approachValue);
+                if (result.error) {
+                    showLimitError(result.error);
+                } else {
+                    displayLimitAnalysis(result, func, approachValue);
+                    plotLimitGraph(func, approachValue);
+                }
+            } catch (error) {
+                showLimitError('Unable to compute limit. Please check your function syntax.');
+            }
+        }
+
+        function computeLimit(func, approachValue) {
+            const steps = [];
+            
+            steps.push({
+                title: "Set up the limit",
+                content: `Find the limit as x approaches ${approachValue}`,
+                equation: `lim(x→${approachValue}) ${func}`
+            });
+            
+            const a = approachValue === 'infinity' ? Infinity : approachValue === '-infinity' ? -Infinity : parseFloat(approachValue);
+            
+            // Try direct substitution first
+            if (isFinite(a)) {
+                try {
+                    const directValue = evaluateFunction(func, a);
+                    
+                    if (!isNaN(directValue) && isFinite(directValue)) {
+                        steps.push({
+                            title: "Direct Substitution",
+                            content: `Substitute x = ${a} into the function`,
+                            equation: `f(${a}) = ${directValue.toFixed(4)}`
+                        });
+                        
+                        return { result: directValue, steps };
+                    }
+                } catch (e) {
+                    // Continue to algebraic manipulation
+                }
+            }
+            
+            // Special cases
+            const cleanFunc = func.replace(/\s+/g, '');
+            
+            // sin(x)/x as x->0 = 1
+            if (cleanFunc === 'sin(x)/x' && a === 0) {
+                steps.push({
+                    title: "Special Limit",
+                    content: "This is a well-known special limit",
+                    equation: `lim(x→0) sin(x)/x = 1`
+                });
+                return { result: 1, steps };
+            }
+            
+            // (1-cos(x))/x as x->0 = 0
+            if ((cleanFunc === '(1-cos(x))/x' || cleanFunc === '(1-cos(x))/x') && a === 0) {
+                steps.push({
+                    title: "Special Limit",
+                    content: "This is a well-known special limit",
+                    equation: `lim(x→0) (1-cos(x))/x = 0`
+                });
+                return { result: 0, steps };
+            }
+            
+            // e^x as x->infinity = infinity
+            if (cleanFunc === 'e^x' && a === Infinity) {
+                steps.push({
+                    title: "Exponential Growth",
+                    content: "e^x grows without bound as x approaches infinity",
+                    equation: `lim(x→∞) e^x = ∞`
+                });
+                return { result: Infinity, steps };
+            }
+            
+            // 1/x as x->0 = undefined (does not exist)
+            if (cleanFunc === '1/x' && a === 0) {
+                steps.push({
+                    title: "Limit Does Not Exist",
+                    content: "The left and right limits are different",
+                    equation: `lim(x→0⁻) 1/x = -∞, lim(x→0⁺) 1/x = +∞`
+                });
+                return { error: "Limit does not exist (left and right limits differ)", steps };
+            }
+            
+            // Try algebraic simplification for rational functions
+            const rationalMatch = cleanFunc.match(/\(([^)]+)\)\/\(([^)]+)\)/);
+            if (rationalMatch && a !== Infinity && a !== -Infinity) {
+                steps.push({
+                    title: "Algebraic Manipulation",
+                    content: "Direct substitution leads to indeterminate form, try factoring",
+                    equation: "Simplify the expression"
+                });
+                
+                // Try numerical approach
+                const h = 0.0001;
+                const leftValue = evaluateFunction(func, a - h);
+                const rightValue = evaluateFunction(func, a + h);
+                
+                if (Math.abs(leftValue - rightValue) < 0.001) {
+                    steps.push({
+                        title: "Numerical Approximation",
+                        content: "Left and right limits agree",
+                        equation: `lim(x→${a}) ${func} ≈ ${leftValue.toFixed(4)}`
+                    });
+                    return { result: leftValue, steps };
+                }
+            }
+            
+            // Numerical approach for infinity
+            if (a === Infinity || a === -Infinity) {
+                const testValue = a === Infinity ? 1000 : -1000;
+                const testResult = evaluateFunction(func, testValue);
+                
+                steps.push({
+                    title: "Behavior at Infinity",
+                    content: `Evaluate at large ${a === Infinity ? 'positive' : 'negative'} value`,
+                    equation: `f(${testValue}) = ${testResult.toFixed(4)}`
+                });
+                
+                return { result: testResult, steps };
+            }
+            
+            return { error: "Unable to compute limit. Try a different approach or check your function.", steps };
+        }
+
+        function displayLimitAnalysis(result, func, approachValue) {
+            const container = document.getElementById('limitAnalysis');
+            container.innerHTML = '';
+            
+            result.steps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'limit-visualization rounded-lg p-4 shadow-sm mb-4';
+                stepElement.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">${index + 1}</div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900 mb-2">${step.title}</h4>
+                            <p class="text-gray-600 mb-3">${step.content}</p>
+                            <div class="bg-gray-50 rounded-lg p-3 font-mono text-sm">${step.equation}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(stepElement);
+            });
+            
+            const finalStep = document.createElement('div');
+            finalStep.className = 'limit-visualization rounded-lg p-4 shadow-sm border-l-4 border-green-500';
+            
+            let resultText = result.result === Infinity ? '∞' : result.result === -Infinity ? '-∞' : result.result.toFixed(4);
+            
+            finalStep.innerHTML = `
+                <div class="flex items-start space-x-4">
+                    <div class="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-bold">✓</div>
+                    <div class="flex-1">
+                        <h4 class="font-semibold text-gray-900 mb-2">Final Result</h4>
+                        <div class="bg-white rounded-lg p-4 font-mono text-lg border-2 border-green-200">lim(x→${approachValue}) ${func} = ${resultText}</div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(finalStep);
+        }
+
+        function plotLimitGraph(func, approachValue) {
+            const x = [];
+            const y = [];
+            
+            const a = approachValue === 'infinity' ? 10 : approachValue === '-infinity' ? -10 : parseFloat(approachValue);
+            
+            const start = a - 3;
+            const end = a + 3;
+            
+            for (let i = start; i <= end; i += 0.1) {
+                if (Math.abs(i - a) > 0.01) {
+                    const val = evaluateFunction(func, i);
+                    if (isFinite(val)) {
+                        x.push(i);
+                        y.push(val);
+                    }
+                }
+            }
+            
+            const trace = {
+                x: x, y: y, type: 'scatter', mode: 'lines',
+                name: `f(x) = ${func}`,
+                line: { color: '#00bcd4', width: 3 }
+            };
+            
+            const shapes = [];
+            if (isFinite(a)) {
+                shapes.push({
+                    type: 'line',
+                    x0: a, y0: Math.min(...y),
+                    x1: a, y1: Math.max(...y),
+                    line: { color: 'red', width: 2, dash: 'dash' }
+                });
+            }
+            
+            const layout = {
+                title: `Limit as x → ${approachValue}`,
+                xaxis: { title: 'x', gridcolor: '#f0f0f0' },
+                yaxis: { title: 'y', gridcolor: '#f0f0f0' },
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: { family: 'Inter, sans-serif' },
+                showlegend: true,
+                shapes: shapes
+            };
+            
+            Plotly.newPlot('limitGraph', [trace], layout, {responsive: true});
+        }
+
+        function showLimitError(message) {
+            document.getElementById('limitAnalysis').innerHTML = `
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700"><strong>Error:</strong> ${message}</div>
+            `;
+        }
+
+        // HELPER FUNCTION - Evaluate mathematical expressions
+        function evaluateFunction(func, x) {
+            try {
+                let expr = func.replace(/x/g, `(${x})`);
+                expr = expr.replace(/\^/g, '**');
+                expr = expr.replace(/sin\(/g, 'Math.sin(');
+                expr = expr.replace(/cos\(/g, 'Math.cos(');
+                expr = expr.replace(/tan\(/g, 'Math.tan(');
+                expr = expr.replace(/log\(/g, 'Math.log10(');
+                expr = expr.replace(/ln\(/g, 'Math.log(');
+                expr = expr.replace(/e\^\(/g, 'Math.exp(');
+                expr = expr.replace(/e\^/g, 'Math.exp(');
+                expr = expr.replace(/sqrt\(/g, 'Math.sqrt(');
+                
+                return Function('"use strict"; return (' + expr + ')')();
+            } catch (e) {
+                return NaN;
+            }
+        }
+    </script>
+</body>
+</html>

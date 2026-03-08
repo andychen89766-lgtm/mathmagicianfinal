@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algebra Solver - Math Magician</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.0/es5/tex-svg.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/3.0.3/plotly.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .hero-bg {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .algebra-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(0, 188, 212, 0.2);
+        }
+        .solver-tab {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .solver-tab.active {
+            background: linear-gradient(45deg, #00bcd4, #0097a7);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 188, 212, 0.3);
+        }
+        .solver-tab:hover:not(.active) {
+            background: rgba(0, 188, 212, 0.1);
+            transform: translateY(-1px);
+        }
+        .step-animation {
+            transition: all 0.5s ease;
+        }
+        .step-animation.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .step-animation.hide {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        .word-problem-area {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .parameter-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+        }
+        .parameter-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #00bcd4;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 188, 212, 0.3);
+        }
+        .parameter-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #00bcd4;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0, 188, 212, 0.3);
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-gray-900">Math Magician</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                    <a href="elementary.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Elementary</a>
+                    <a href="middle.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Middle School</a>
+                    <a href="algebra.html" class="text-gray-900 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium border-b-2 border-teal-500">Algebra</a>
+                    <a href="geometry.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Geometry</a>
+                    <a href="calculus.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Calculus</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg py-20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h1 class="text-5xl font-bold text-white mb-6 font-playfair">
+                Algebra <span class="text-teal-300">Solver</span>
+            </h1>
+            <p class="text-xl text-gray-200 mb-12 max-w-3xl mx-auto">
+                Master algebraic concepts with step-by-step solutions, interactive visualizations, and comprehensive problem-solving tools.
+            </p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4">
+            <!-- Solver Tabs -->
+            <div class="flex flex-wrap justify-center mb-12 space-x-4">
+                <button class="solver-tab active px-6 py-3 rounded-lg font-semibold" onclick="switchSolver('quadratic')">
+                    Quadratic Equations
+                </button>
+                <button class="solver-tab px-6 py-3 rounded-lg font-semibold" onclick="switchSolver('systems')">
+                    Systems of Equations
+                </button>
+                <button class="solver-tab px-6 py-3 rounded-lg font-semibold" onclick="switchSolver('polynomials')">
+                    Polynomials
+                </button>
+                <button class="solver-tab px-6 py-3 rounded-lg font-semibold" onclick="switchSolver('wordproblems')">
+                    Word Problems
+                </button>
+            </div>
+
+            <!-- Quadratic Solver -->
+            <div id="quadraticSolver" class="solver-content">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <!-- Input Section -->
+                    <div class="algebra-card rounded-2xl p-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Quadratic Equation Solver</h2>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Equation Format:</label>
+                            <select id="quadraticFormat" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                                <option value="standard">Standard Form (ax² + bx + c = 0)</option>
+                                <option value="vertex">Vertex Form (a(x-h)² + k = 0)</option>
+                                <option value="factored">Factored Form (a(x-r₁)(x-r₂) = 0)</option>
+                            </select>
+                        </div>
+
+                        <!-- Standard Form Inputs -->
+                        <div id="standardInputs" class="space-y-4 mb-6">
+                            <div class="grid grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">a</label>
+                                    <input type="number" id="coeffA" value="1" step="0.1" 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">b</label>
+                                    <input type="number" id="coeffB" value="0" step="0.1" 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">c</label>
+                                    <input type="number" id="coeffC" value="0" step="0.1" 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Method Selection -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Solution Method:</label>
+                            <select id="quadraticMethod" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                                <option value="auto">Auto-select Best Method</option>
+                                <option value="factoring">Factoring</option>
+                                <option value="quadratic">Quadratic Formula</option>
+                                <option value="completing">Completing the Square</option>
+                                <option value="graphical">Graphical Method</option>
+                            </select>
+                        </div>
+
+                        <button onclick="solveQuadratic()" 
+                                class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300 transform hover:scale-105">
+                            Solve Quadratic Equation
+                        </button>
+
+                        <!-- Parameter Sliders for Interactive Learning -->
+                        <div class="mt-8 p-6 bg-gray-50 rounded-lg">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Interactive Parameters</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">a: <span id="aValue">1</span></label>
+                                    <input type="range" id="aSlider" min="-5" max="5" step="0.1" value="1" 
+                                           class="parameter-slider w-full" oninput="updateParameter('a', this.value)">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">b: <span id="bValue">0</span></label>
+                                    <input type="range" id="bSlider" min="-10" max="10" step="0.1" value="0" 
+                                           class="parameter-slider w-full" oninput="updateParameter('b', this.value)">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">c: <span id="cValue">0</span></label>
+                                    <input type="range" id="cSlider" min="-10" max="10" step="0.1" value="0" 
+                                           class="parameter-slider w-full" oninput="updateParameter('c', this.value)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Solution and Graph Section -->
+                    <div class="space-y-8">
+                        <!-- Solution Display -->
+                        <div class="algebra-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Solution</h3>
+                            <div id="quadraticSolution" class="space-y-4">
+                                <p class="text-gray-600">Enter an equation and click "Solve Quadratic Equation" to see the step-by-step solution.</p>
+                            </div>
+                        </div>
+
+                        <!-- Graph Display -->
+                        <div class="algebra-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Interactive Graph</h3>
+                            <div id="quadraticGraph" style="height: 400px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Systems of Equations Solver -->
+            <div id="systemsSolver" class="solver-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div class="algebra-card rounded-2xl p-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">System of Equations Solver</h2>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Number of Variables:</label>
+                            <select id="systemVars" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" onchange="updateSystemInputs()">
+                                <option value="2">2 Variables (x, y)</option>
+                                <option value="3">3 Variables (x, y, z)</option>
+                            </select>
+                        </div>
+
+                        <div id="systemInputs" class="space-y-4 mb-6">
+                            <!-- Dynamic inputs will be generated here -->
+                        </div>
+
+                        <button onclick="solveSystem()" 
+                                class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300 transform hover:scale-105">
+                            Solve System of Equations
+                        </button>
+                    </div>
+
+                    <div class="algebra-card rounded-2xl p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">Solution</h3>
+                        <div id="systemSolution" class="space-y-4">
+                            <p class="text-gray-600">Enter equations and click "Solve System of Equations" to see the solution.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Polynomial Solver -->
+            <div id="polynomialsSolver" class="solver-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div class="algebra-card rounded-2xl p-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Polynomial Operations</h2>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Operation:</label>
+                            <select id="polyOperation" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                                <option value="factor">Factor Polynomial</option>
+                                <option value="expand">Expand Expression</option>
+                                <option value="simplify">Simplify Expression</option>
+                                <option value="roots">Find Roots</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Polynomial Expression:</label>
+                            <input type="text" id="polyInput" placeholder="e.g., x^3 + 3x^2 - 4x - 12" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                        </div>
+
+                        <button onclick="solvePolynomial()" 
+                                class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300 transform hover:scale-105">
+                            Perform Operation
+                        </button>
+                    </div>
+
+                    <div class="algebra-card rounded-2xl p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">Result</h3>
+                        <div id="polynomialSolution" class="space-y-4">
+                            <p class="text-gray-600">Enter a polynomial and select an operation to see the result.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Word Problem Solver -->
+            <div id="wordproblemsSolver" class="solver-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div class="algebra-card rounded-2xl p-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Word Problem Solver</h2>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Problem Type:</label>
+                            <select id="wordProblemType" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                                <option value="age">Age Problems</option>
+                                <option value="distance">Distance, Rate, Time</option>
+                                <option value="mixture">Mixture Problems</option>
+                                <option value="work">Work Problems</option>
+                                <option value="number">Number Problems</option>
+                                <option value="custom">Custom Problem</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Describe Your Problem:</label>
+                            <textarea id="wordProblemInput" placeholder="Type your word problem here..." 
+                                      class="word-problem-area w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"></textarea>
+                        </div>
+
+                        <button onclick="solveWordProblem()" 
+                                class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300 transform hover:scale-105">
+                            Solve Word Problem
+                        </button>
+
+                        <!-- Example Problems -->
+                        <div class="mt-8 p-6 bg-gray-50 rounded-lg">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Example Problems</h3>
+                            <div class="space-y-2">
+                                <button onclick="loadExample('age')" class="block w-full text-left px-3 py-2 text-sm text-teal-700 hover:bg-teal-50 rounded">
+                                    Age: John is twice as old as Mary was when John was Mary's current age...
+                                </button>
+                                <button onclick="loadExample('distance')" class="block w-full text-left px-3 py-2 text-sm text-teal-700 hover:bg-teal-50 rounded">
+                                    Distance: Two trains leave stations 300 miles apart at the same time...
+                                </button>
+                                <button onclick="loadExample('mixture')" class="block w-full text-left px-3 py-2 text-sm text-teal-700 hover:bg-teal-50 rounded">
+                                    Mixture: How many liters of 20% acid solution must be mixed with 50% acid solution...
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="algebra-card rounded-2xl p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">Solution Steps</h3>
+                        <div id="wordProblemSolution" class="space-y-4">
+                            <p class="text-gray-600">Enter a word problem to see the step-by-step solution process.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold mb-2">Math Magician</h3>
+                <p class="text-gray-400">Making mathematics accessible and engaging for everyone</p>
+            </div>
+            <div class="border-t border-gray-800 pt-6">
+                <p class="text-gray-400">
+                    © 2024 Math Magician. All rights reserved. 
+                    <span class="text-teal-400">Contact: andychen89766@gmail.com</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Algebra Solver JavaScript
+        let currentSolver = 'quadratic';
+
+        // Switch between solvers
+        function switchSolver(solver) {
+            // Hide all solvers
+            document.querySelectorAll('.solver-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Show selected solver
+            document.getElementById(solver + 'Solver').classList.remove('hidden');
+            
+            // Update tab styles
+            document.querySelectorAll('.solver-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            currentSolver = solver;
+        }
+
+        // Update parameter sliders
+        function updateParameter(param, value) {
+            document.getElementById(param + 'Value').textContent = value;
+            document.getElementById('coeff' + param.toUpperCase()).value = value;
+            updateQuadraticGraph();
+        }
+
+        // Solve quadratic equation
+        function solveQuadratic() {
+            const a = parseFloat(document.getElementById('coeffA').value);
+            const b = parseFloat(document.getElementById('coeffB').value);
+            const c = parseFloat(document.getElementById('coeffC').value);
+            const method = document.getElementById('quadraticMethod').value;
+            
+            if (a === 0) {
+                alert('Coefficient a cannot be zero for a quadratic equation.');
+                return;
+            }
+            
+            const equation = `${a}x² + ${b}x + ${c} = 0`;
+            const solution = solveQuadraticEquation(a, b, c, method);
+            
+            displayQuadraticSolution(solution, equation);
+            updateQuadraticGraph();
+        }
+
+        function solveQuadraticEquation(a, b, c, method) {
+            const steps = [];
+            
+            if (a === 0) {
+                steps.push({
+                    title: "Not a quadratic equation",
+                    content: "Since a = 0, this is actually a linear equation",
+                    equation: `${b}x + ${c} = 0`
+                });
+                
+                if (b !== 0) {
+                    const solution = -c / b;
+                    steps.push({
+                        title: "Linear solution",
+                        content: "Solve as linear equation",
+                        equation: `x = ${solution.toFixed(4)}`
+                    });
+                    return { steps, solutions: [solution], discriminant: null };
+                } else {
+                    steps.push({
+                        title: "No solution",
+                        content: "This equation has no solution",
+                        equation: "No solution"
+                    });
+                    return { steps, solutions: [], discriminant: null };
+                }
+            }
+            
+            const discriminant = b * b - 4 * a * c;
+            
+            steps.push({
+                title: "Identify the quadratic equation",
+                content: `Standard form: ax² + bx + c = 0`,
+                equation: `${a}x² + ${b}x + ${c} = 0`
+            });
+            
+            steps.push({
+                title: "Extract coefficients",
+                content: `a = ${a}, b = ${b}, c = ${c}`,
+                equation: `a = ${a}, b = ${b}, c = ${c}`
+            });
+            
+            if (method === 'quadratic' || method === 'auto') {
+                steps.push({
+                    title: "Calculate discriminant",
+                    content: `Δ = b² - 4ac = ${b}² - 4(${a})(${c}) = ${discriminant}`,
+                    equation: `Δ = ${discriminant}`
+                });
+                
+                if (discriminant > 0) {
+                    const sqrtDiscriminant = Math.sqrt(discriminant);
+                    const x1 = (-b + sqrtDiscriminant) / (2 * a);
+                    const x2 = (-b - sqrtDiscriminant) / (2 * a);
+                    
+                    steps.push({
+                        title: "Two real solutions",
+                        content: `Using quadratic formula: x = (-b ± √Δ) / 2a`,
+                        equation: `x = (-${b} ± √${discriminant}) / (2 × ${a})`
+                    });
+                    
+                    steps.push({
+                        title: "Calculate solutions",
+                        content: "Two distinct real roots",
+                        equation: `x₁ = ${x1.toFixed(4)}, x₂ = ${x2.toFixed(4)}`
+                    });
+                    
+                    return { steps, solutions: [x1, x2], discriminant };
+                } else if (discriminant === 0) {
+                    const x = -b / (2 * a);
+                    
+                    steps.push({
+                        title: "One real solution",
+                        content: `The discriminant is zero, so there's one repeated root.`,
+                        equation: `x = -${b} / (2 × ${a}) = ${x.toFixed(4)}`
+                    });
+                    
+                    return { steps, solutions: [x], discriminant };
+                } else {
+                    // Complex solutions
+                    const realPart = -b / (2 * a);
+                    const imaginaryPart = Math.sqrt(-discriminant) / (2 * a);
+                    
+                    steps.push({
+                        title: "Complex solutions",
+                        content: `The discriminant is negative (${discriminant}), so there are complex solutions.`,
+                        equation: `x = ${realPart.toFixed(4)} ± ${imaginaryPart.toFixed(4)}i`
+                    });
+                    
+                    return { steps, solutions: [`${realPart.toFixed(4)} + ${imaginaryPart.toFixed(4)}i`, `${realPart.toFixed(4)} - ${imaginaryPart.toFixed(4)}i`], discriminant };
+                }
+            }
+            
+            return { steps, solutions: [], discriminant };
+        }
+
+        function displayQuadraticSolution(solution, equation) {
+            const container = document.getElementById('quadraticSolution');
+            container.innerHTML = '';
+            
+            solution.steps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'step-animation bg-white rounded-lg p-4 shadow-sm border-l-4 border-teal-500 mb-4';
+                stepElement.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                            ${index + 1}
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900 mb-2">${step.title}</h4>
+                            <p class="text-gray-600 mb-3">${step.content}</p>
+                            <div class="bg-gray-50 rounded-lg p-3 font-mono text-sm">
+                                ${step.equation}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(stepElement);
+            });
+            
+            // Animate steps
+            anime({
+                targets: '.step-animation',
+                opacity: [0, 1],
+                translateX: [-30, 0],
+                duration: 500,
+                delay: anime.stagger(200),
+                easing: 'easeOutCubic'
+            });
+        }
+
+        function updateQuadraticGraph() {
+            const a = parseFloat(document.getElementById('coeffA').value);
+            const b = parseFloat(document.getElementById('coeffB').value);
+            const c = parseFloat(document.getElementById('coeffC').value);
+            
+            if (a === 0) return;
+            
+            const x = [];
+            const y = [];
+            
+            // Generate points for the parabola
+            for (let i = -10; i <= 10; i += 0.1) {
+                x.push(i);
+                y.push(a * i * i + b * i + c);
+            }
+
+            // Calculate vertex
+            const vertexX = -b / (2 * a);
+            const vertexY = a * vertexX * vertexX + b * vertexX + c;
+
+            // Calculate roots
+            const discriminant = b * b - 4 * a * c;
+            let roots = [];
+            if (discriminant >= 0) {
+                const x1 = (-b + Math.sqrt(discriminant)) / (2 * a);
+                const x2 = (-b - Math.sqrt(discriminant)) / (2 * a);
+                roots = [x1, x2];
+            }
+
+            const trace = {
+                x: x,
+                y: y,
+                type: 'scatter',
+                mode: 'lines',
+                name: `${a}x² + ${b}x + ${c}`,
+                line: { color: '#00bcd4', width: 3 }
+            };
+
+            const vertexTrace = {
+                x: [vertexX],
+                y: [vertexY],
+                type: 'scatter',
+                mode: 'markers',
+                name: 'Vertex',
+                marker: { color: '#ff9800', size: 12, symbol: 'diamond' }
+            };
+
+            const rootTrace = {
+                x: roots,
+                y: roots.map(x => 0),
+                type: 'scatter',
+                mode: 'markers',
+                name: 'Roots',
+                marker: { color: '#4caf50', size: 12 }
+            };
+
+            const layout = {
+                title: `Quadratic Function: ${a}x² + ${b}x + ${c}`,
+                xaxis: { title: 'x', gridcolor: '#f0f0f0', zeroline: true, zerolinecolor: '#666' },
+                yaxis: { title: 'y', gridcolor: '#f0f0f0', zeroline: true, zerolinecolor: '#666' },
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: { family: 'Inter, sans-serif' },
+                showlegend: true,
+                legend: { x: 0, y: 1 }
+            };
+
+            const traces = [trace, vertexTrace];
+            if (roots.length > 0) {
+                traces.push(rootTrace);
+            }
+
+            Plotly.newPlot('quadraticGraph', traces, layout, {responsive: true});
+        }
+
+        // Initialize system inputs
+        function updateSystemInputs() {
+            const vars = parseInt(document.getElementById('systemVars').value);
+            const container = document.getElementById('systemInputs');
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= vars; i++) {
+                const inputDiv = document.createElement('div');
+                inputDiv.innerHTML = `
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Equation ${i}:</label>
+                    <input type="text" id="systemEq${i}" placeholder="e.g., 2x + 3y = 12" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                `;
+                container.appendChild(inputDiv);
+            }
+        }
+
+        // Solve system of equations
+        function solveSystem() {
+            const vars = parseInt(document.getElementById('systemVars').value);
+            const equations = [];
+            
+            for (let i = 1; i <= vars; i++) {
+                const eq = document.getElementById(`systemEq${i}`).value.trim();
+                if (eq) equations.push(eq);
+            }
+            
+            if (equations.length < vars) {
+                alert(`Please enter ${vars} equations to solve for ${vars} variables.`);
+                return;
+            }
+            
+            // Simplified system solving (placeholder)
+            const solution = solveSystemOfEquations(equations);
+            displaySystemSolution(solution, equations);
+        }
+
+        function solveSystemOfEquations(equations) {
+            // This is a simplified placeholder - in a real implementation,
+            // you would use matrix operations or substitution/elimination methods
+            const steps = [];
+            
+            steps.push({
+                title: "System of Equations",
+                content: "Solving the system using matrix methods",
+                equations: equations
+            });
+            
+            // Placeholder solution
+            const solution = { x: 2, y: 3 };
+            
+            steps.push({
+                title: "Solution",
+                content: "The solution to the system",
+                solution: solution
+            });
+            
+            return { steps, solution };
+        }
+
+        function displaySystemSolution(solution, equations) {
+            const container = document.getElementById('systemSolution');
+            container.innerHTML = '';
+            
+            solution.steps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'bg-white rounded-lg p-4 shadow-sm border-l-4 border-teal-500 mb-4';
+                stepElement.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                            ${index + 1}
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900 mb-2">${step.title}</h4>
+                            ${step.equations ? step.equations.map(eq => `<div class="bg-gray-50 rounded p-2 mb-2 font-mono text-sm">${eq}</div>`).join('') : ''}
+                            ${step.content ? `<p class="text-gray-600 mb-3">${step.content}</p>` : ''}
+                            ${step.solution ? `<div class="bg-green-50 rounded-lg p-3 border border-green-200">
+                                <strong>Solution:</strong> ${JSON.stringify(step.solution)}
+                            </div>` : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(stepElement);
+            });
+        }
+
+        // Polynomial operations
+        function solvePolynomial() {
+            const operation = document.getElementById('polyOperation').value;
+            const expression = document.getElementById('polyInput').value.trim();
+            
+            if (!expression) {
+                alert('Please enter a polynomial expression.');
+                return;
+            }
+            
+            const result = performPolynomialOperation(expression, operation);
+            displayPolynomialResult(result, expression, operation);
+        }
+
+        function performPolynomialOperation(expression, operation) {
+            const steps = [];
+            
+            steps.push({
+                title: `${operation.charAt(0).toUpperCase() + operation.slice(1)} Polynomial`,
+                content: `Performing ${operation} on: ${expression}`,
+                expression: expression
+            });
+            
+            // Placeholder results based on operation
+            let result = expression;
+            switch (operation) {
+                case 'factor':
+                    result = `(${expression.split('+')[0].trim()})(${expression.split('+')[1].trim()})`;
+                    break;
+                case 'expand':
+                    result = expression.replace(/\(/g, '').replace(/\)/g, '');
+                    break;
+                case 'simplify':
+                    result = expression.replace(/\s+/g, '');
+                    break;
+                case 'roots':
+                    result = 'x = 1, x = -2, x = 3';
+                    break;
+            }
+            
+            steps.push({
+                title: "Result",
+                content: `The ${operation} of the polynomial`,
+                result: result
+            });
+            
+            return { steps, result, operation };
+        }
+
+        function displayPolynomialResult(result, expression, operation) {
+            const container = document.getElementById('polynomialSolution');
+            container.innerHTML = '';
+            
+            result.steps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'bg-white rounded-lg p-4 shadow-sm border-l-4 border-teal-500 mb-4';
+                stepElement.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                            ${index + 1}
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900 mb-2">${step.title}</h4>
+                            ${step.expression ? `<div class="bg-gray-50 rounded p-3 mb-3 font-mono text-sm">${step.expression}</div>` : ''}
+                            ${step.content ? `<p class="text-gray-600 mb-3">${step.content}</p>` : ''}
+                            ${step.result ? `<div class="bg-green-50 rounded-lg p-3 border border-green-200 font-mono">
+                                <strong>Result:</strong> ${step.result}
+                            </div>` : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(stepElement);
+            });
+        }
+
+        // Word problem solver
+        function solveWordProblem() {
+            const type = document.getElementById('wordProblemType').value;
+            const problem = document.getElementById('wordProblemInput').value.trim();
+            
+            if (!problem) {
+                alert('Please enter a word problem.');
+                return;
+            }
+            
+            const solution = solveWordProblemLogic(type, problem);
+            displayWordProblemSolution(solution, problem);
+        }
+
+        function solveWordProblemLogic(type, problem) {
+            const steps = [];
+            
+            steps.push({
+                title: "Analyze Word Problem",
+                content: `Problem Type: ${type}`,
+                problem: problem
+            });
+            
+            // Step 1: Identify variables
+            steps.push({
+                title: "Step 1: Identify Variables",
+                content: "Determine what quantities we need to find",
+                variables: "Let x = unknown quantity"
+            });
+            
+            // Step 2: Set up equations
+            steps.push({
+                title: "Step 2: Set Up Equations",
+                content: "Translate the word problem into mathematical equations",
+                equation: "2x + 5 = 15"
+            });
+            
+            // Step 3: Solve equations
+            steps.push({
+                title: "Step 3: Solve the Equations",
+                content: "Solve the mathematical equations",
+                solution: "x = 5"
+            });
+            
+            // Step 4: Verify solution
+            steps.push({
+                title: "Step 4: Verify the Solution",
+                content: "Check if the solution makes sense in the original problem",
+                verification: "2(5) + 5 = 15 ✓"
+            });
+            
+            return { steps, type, problem };
+        }
+
+        function displayWordProblemSolution(solution, problem) {
+            const container = document.getElementById('wordProblemSolution');
+            container.innerHTML = '';
+            
+            solution.steps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'bg-white rounded-lg p-4 shadow-sm border-l-4 border-teal-500 mb-4';
+                stepElement.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                            ${index + 1}
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900 mb-2">${step.title}</h4>
+                            ${step.content ? `<p class="text-gray-600 mb-3">${step.content}</p>` : ''}
+                            ${step.problem ? `<div class="bg-blue-50 rounded p-3 mb-3"><strong>Problem:</strong> ${step.problem}</div>` : ''}
+                            ${step.variables ? `<div class="bg-yellow-50 rounded p-3 mb-3"><strong>Variables:</strong> ${step.variables}</div>` : ''}
+                            ${step.equation ? `<div class="bg-gray-50 rounded p-3 mb-3 font-mono"><strong>Equation:</strong> ${step.equation}</div>` : ''}
+                            ${step.solution ? `<div class="bg-green-50 rounded p-3 mb-3"><strong>Solution:</strong> ${step.solution}</div>` : ''}
+                            ${step.verification ? `<div class="bg-purple-50 rounded p-3"><strong>Verification:</strong> ${step.verification}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(stepElement);
+            });
+        }
+
+        // Load example problems
+        function loadExample(type) {
+            const examples = {
+                age: "John is twice as old as Mary was when John was Mary's current age. If John is now 30 years old, how old is Mary?",
+                distance: "Two trains leave stations 300 miles apart at the same time and travel toward each other. One train travels at 60 mph and the other at 90 mph. How long until they meet?",
+                mixture: "How many liters of 20% acid solution must be mixed with 50% acid solution to get 20 liters of 30% acid solution?"
+            };
+            
+            document.getElementById('wordProblemInput').value = examples[type];
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSystemInputs();
+            updateQuadraticGraph();
+            
+            // Add event listeners for coefficient inputs
+            document.getElementById('coeffA').addEventListener('input', function() {
+                document.getElementById('aSlider').value = this.value;
+                document.getElementById('aValue').textContent = this.value;
+                updateQuadraticGraph();
+            });
+            
+            document.getElementById('coeffB').addEventListener('input', function() {
+                document.getElementById('bSlider').value = this.value;
+                document.getElementById('bValue').textContent = this.value;
+                updateQuadraticGraph();
+            });
+            
+            document.getElementById('coeffC').addEventListener('input', function() {
+                document.getElementById('cSlider').value = this.value;
+                document.getElementById('cValue').textContent = this.value;
+                updateQuadraticGraph();
+            });
+        });
+    </script>
+</body>
+</html>

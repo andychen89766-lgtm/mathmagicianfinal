@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry Calculator - Math Magician</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.0/es5/tex-svg.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/3.0.3/plotly.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter.js/0.18.0/matter.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .hero-bg {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .geometry-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(0, 188, 212, 0.2);
+        }
+        .shape-btn {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .shape-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(0, 188, 212, 0.2);
+        }
+        .shape-btn.active {
+            background: linear-gradient(45deg, #00bcd4, #0097a7);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 188, 212, 0.3);
+        }
+        .canvas-container {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+        }
+        .measurement-display {
+            font-family: 'Computer Modern', serif;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-left: 4px solid #00bcd4;
+        }
+        .transformation-btn {
+            transition: all 0.3s ease;
+        }
+        .transformation-btn:hover {
+            background: rgba(0, 188, 212, 0.1);
+            transform: translateY(-1px);
+        }
+        .transformation-btn.active {
+            background: #00bcd4;
+            color: white;
+        }
+        .coordinate-grid {
+            background-image: 
+                linear-gradient(rgba(0, 188, 212, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 188, 212, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .proof-step {
+            transition: all 0.3s ease;
+            border-left: 4px solid #00bcd4;
+        }
+        .proof-step:hover {
+            background: rgba(0, 188, 212, 0.05);
+            transform: translateX(4px);
+        }
+        .dimension-input {
+            transition: all 0.3s ease;
+        }
+        .dimension-input:focus {
+            border-color: #00bcd4;
+            box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.1);
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-gray-900">Math Magician</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                    <a href="elementary.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Elementary</a>
+                    <a href="middle.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Middle School</a>
+                    <a href="algebra.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Algebra</a>
+                    <a href="geometry.html" class="text-gray-900 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium border-b-2 border-teal-500">Geometry</a>
+                    <a href="calculus.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Calculus</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg py-20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h1 class="text-5xl font-bold text-white mb-6 font-playfair">
+                Geometry <span class="text-teal-300">Calculator</span>
+            </h1>
+            <p class="text-xl text-gray-200 mb-12 max-w-3xl mx-auto">
+                Explore geometric concepts with interactive tools, 3D visualizations, and comprehensive calculation features.
+            </p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4">
+            <!-- Tool Selection -->
+            <div class="flex flex-wrap justify-center mb-12 space-x-4">
+                <button class="shape-btn active px-6 py-3 rounded-lg font-semibold bg-white border border-gray-200" onclick="switchTool('shapes')">
+                    2D Shapes
+                </button>
+                <button class="shape-btn px-6 py-3 rounded-lg font-semibold bg-white border border-gray-200" onclick="switchTool('3d')">
+                    3D Shapes
+                </button>
+                <button class="shape-btn px-6 py-3 rounded-lg font-semibold bg-white border border-gray-200" onclick="switchTool('transform')">
+                    Transformations
+                </button>
+                <button class="shape-btn px-6 py-3 rounded-lg font-semibold bg-white border border-gray-200" onclick="switchTool('proofs')">
+                    Geometric Proofs
+                </button>
+                <button class="shape-btn px-6 py-3 rounded-lg font-semibold bg-white border border-gray-200" onclick="switchTool('coordinate')">
+                    Coordinate Geometry
+                </button>
+            </div>
+
+            <!-- 2D Shapes Calculator -->
+            <div id="shapesTool" class="tool-content">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Shape Selection -->
+                    <div class="geometry-card rounded-2xl p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">Select Shape</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button class="shape-option p-4 bg-white rounded-lg border border-gray-200 hover:border-teal-500 transition-all" onclick="selectShape('triangle')">
+                                <div class="text-2xl mb-2">📐</div>
+                                <div class="text-sm font-medium">Triangle</div>
+                            </button>
+                            <button class="shape-option p-4 bg-white rounded-lg border border-gray-200 hover:border-teal-500 transition-all" onclick="selectShape('rectangle')">
+                                <div class="text-2xl mb-2">⬜</div>
+                                <div class="text-sm font-medium">Rectangle</div>
+                            </button>
+                            <button class="shape-option p-4 bg-white rounded-lg border border-gray-200 hover:border-teal-500 transition-all" onclick="selectShape('circle')">
+                                <div class="text-2xl mb-2">⭕</div>
+                                <div class="text-sm font-medium">Circle</div>
+                            </button>
+                            <button class="shape-option p-4 bg-white rounded-lg border border-gray-200 hover:border-teal-500 transition-all" onclick="selectShape('polygon')">
+                                <div class="text-2xl mb-2">⬟</div>
+                                <div class="text-sm font-medium">Polygon</div>
+                            </button>
+                        </div>
+
+                        <!-- Dimension Inputs -->
+                        <div id="shapeInputs" class="mt-6 space-y-4">
+                            <!-- Dynamic inputs based on selected shape -->
+                        </div>
+
+                        <button onclick="calculateShape()" class="w-full mt-6 bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300 transform hover:scale-105">
+                            Calculate Properties
+                        </button>
+                    </div>
+
+                    <!-- Interactive Canvas -->
+                    <div class="lg:col-span-2">
+                        <div class="geometry-card rounded-2xl p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Interactive Visualization</h3>
+                            <div class="canvas-container coordinate-grid">
+                                <div id="geometryCanvas" style="height: 400px; position: relative;">
+                                    <!-- P5.js canvas will be inserted here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Display -->
+                <div class="mt-8 geometry-card rounded-2xl p-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Shape Properties</h3>
+                    <div id="shapeResults" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="measurement-display rounded-lg p-4">
+                            <div class="text-sm text-gray-600">Area</div>
+                            <div class="text-2xl font-bold text-teal-600">-</div>
+                        </div>
+                        <div class="measurement-display rounded-lg p-4">
+                            <div class="text-sm text-gray-600">Perimeter</div>
+                            <div class="text-2xl font-bold text-teal-600">-</div>
+                        </div>
+                        <div class="measurement-display rounded-lg p-4">
+                            <div class="text-sm text-gray-600">Other</div>
+                            <div class="text-2xl font-bold text-teal-600">-</div>
+                        </div>
+                        <div class="measurement-display rounded-lg p-4">
+                            <div class="text-sm text-gray-600">Properties</div>
+                            <div class="text-2xl font-bold text-teal-600">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D Shapes Calculator -->
+            <div id="3dTool" class="tool-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="geometry-card rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">3D Shape Calculator</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Select 3D Shape:</label>
+                            <select id="shape3dSelect" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" onchange="update3DInputs()">
+                                <option value="cube">Cube</option>
+                                <option value="sphere">Sphere</option>
+                                <option value="cylinder">Cylinder</option>
+                                <option value="cone">Cone</option>
+                                <option value="pyramid">Pyramid</option>
+                                <option value="prism">Prism</option>
+                            </select>
+                        </div>
+
+                        <div id="shape3dInputs" class="space-y-4 mb-6">
+                            <!-- Dynamic 3D shape inputs -->
+                        </div>
+
+                        <button onclick="calculate3DShape()" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300 transform hover:scale-105">
+                            Calculate 3D Properties
+                        </button>
+
+                        <!-- Results -->
+                        <div id="shape3dResults" class="mt-8 space-y-4">
+                            <div class="measurement-display rounded-lg p-4">
+                                <div class="text-sm text-gray-600">Volume</div>
+                                <div class="text-2xl font-bold text-teal-600">-</div>
+                            </div>
+                            <div class="measurement-display rounded-lg p-4">
+                                <div class="text-sm text-gray-600">Surface Area</div>
+                                <div class="text-2xl font-bold text-teal-600">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3D Visualization -->
+                    <div class="geometry-card rounded-2xl p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">3D Visualization</h3>
+                        <div class="canvas-container">
+                            <div id="shape3dCanvas" style="height: 400px;">
+                                <!-- 3D visualization will be rendered here -->
+                            </div>
+                        </div>
+                        <div class="mt-4 flex justify-center space-x-4">
+                            <button onclick="rotate3D('x')" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-teal-100 transition-colors">Rotate X</button>
+                            <button onclick="rotate3D('y')" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-teal-100 transition-colors">Rotate Y</button>
+                            <button onclick="rotate3D('z')" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-teal-100 transition-colors">Rotate Z</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transformations Tool -->
+            <div id="transformTool" class="tool-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="geometry-card rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Geometric Transformations</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Transformation Type:</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button class="transformation-btn px-4 py-2 rounded-lg border border-gray-300" onclick="selectTransformation('translate')">
+                                    Translation
+                                </button>
+                                <button class="transformation-btn px-4 py-2 rounded-lg border border-gray-300" onclick="selectTransformation('rotate')">
+                                    Rotation
+                                </button>
+                                <button class="transformation-btn px-4 py-2 rounded-lg border border-gray-300" onclick="selectTransformation('reflect')">
+                                    Reflection
+                                </button>
+                                <button class="transformation-btn px-4 py-2 rounded-lg border border-gray-300" onclick="selectTransformation('scale')">
+                                    Dilation
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="transformInputs" class="space-y-4 mb-6">
+                            <!-- Dynamic transformation inputs -->
+                        </div>
+
+                        <button onclick="applyTransformation()" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300 transform hover:scale-105">
+                            Apply Transformation
+                        </button>
+
+                        <!-- Transformation Matrix Display -->
+                        <div id="matrixDisplay" class="mt-6 p-4 bg-gray-50 rounded-lg hidden">
+                            <h4 class="font-semibold text-gray-800 mb-2">Transformation Matrix</h4>
+                            <div id="matrixContent" class="font-mono text-sm"></div>
+                        </div>
+                    </div>
+
+                    <!-- Transformation Visualization -->
+                    <div class="geometry-card rounded-2xl p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">Transformation Preview</h3>
+                        <div class="canvas-container coordinate-grid">
+                            <div id="transformCanvas" style="height: 400px;">
+                                <!-- Transformation visualization will be rendered here -->
+                            </div>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <span class="inline-block w-4 h-4 bg-blue-500 rounded mr-2"></span>
+                            <span class="text-sm text-gray-600 mr-4">Original</span>
+                            <span class="inline-block w-4 h-4 bg-teal-500 rounded mr-2"></span>
+                            <span class="text-sm text-gray-600">Transformed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Geometric Proofs Tool -->
+            <div id="proofsTool" class="tool-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="geometry-card rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Geometric Proof Builder</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Proof Type:</label>
+                            <select id="proofType" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" onchange="updateProofSteps()">
+                                <option value="triangle-sum">Triangle Angle Sum</option>
+                                <option value="pythagorean">Pythagorean Theorem</option>
+                                <option value="similar-triangles">Similar Triangles</option>
+                                <option value="circle-theorems">Circle Theorems</option>
+                                <option value="parallel-lines">Parallel Lines</option>
+                            </select>
+                        </div>
+
+                        <div id="proofSteps" class="space-y-3 mb-6">
+                            <!-- Dynamic proof steps -->
+                        </div>
+
+                        <button onclick="validateProof()" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300 transform hover:scale-105">
+                            Validate Proof Steps
+                        </button>
+                    </div>
+
+                    <!-- Proof Visualization -->
+                    <div class="geometry-card rounded-2xl p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">Proof Visualization</h3>
+                        <div class="canvas-container">
+                            <div id="proofCanvas" style="height: 400px;">
+                                <!-- Proof visualization will be rendered here -->
+                            </div>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <p class="text-sm text-gray-600">Interactive proof diagram with step-by-step highlighting</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coordinate Geometry Tool -->
+            <div id="coordinateTool" class="tool-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="geometry-card rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Coordinate Geometry Tools</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Calculation Type:</label>
+                            <select id="coordinateType" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" onchange="updateCoordinateInputs()">
+                                <option value="distance">Distance Between Points</option>
+                                <option value="midpoint">Midpoint Formula</option>
+                                <option value="slope">Slope of Line</option>
+                                <option value="equation">Line Equation</option>
+                                <option value="area">Area from Coordinates</option>
+                            </select>
+                        </div>
+
+                        <div id="coordinateInputs" class="space-y-4 mb-6">
+                            <!-- Dynamic coordinate inputs -->
+                        </div>
+
+                        <button onclick="calculateCoordinate()" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300 transform hover:scale-105">
+                            Calculate
+                        </button>
+                    </div>
+
+                    <!-- Coordinate Visualization -->
+                    <div class="geometry-card rounded-2xl p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">Coordinate Plane</h3>
+                        <div class="canvas-container coordinate-grid">
+                            <div id="coordinateCanvas" style="height: 400px;">
+                                <!-- Coordinate visualization will be rendered here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold mb-2">Math Magician</h3>
+                <p class="text-gray-400">Making mathematics accessible and engaging for everyone</p>
+            </div>
+            <div class="border-t border-gray-800 pt-6">
+                <p class="text-gray-400">
+                    © 2024 Math Magician. All rights reserved. 
+                    <span class="text-teal-400">Contact: andychen89766@gmail.com</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Geometry Calculator JavaScript
+        let currentTool = 'shapes';
+        let currentShape = 'triangle';
+        let currentTransformation = 'translate';
+        let geometrySketch;
+        let transformSketch;
+        let proofSketch;
+        let coordinateSketch;
+        let shape3dSketch;
+
+        // Switch between tools
+        function switchTool(tool) {
+            // Hide all tools
+            document.querySelectorAll('.tool-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Show selected tool
+            document.getElementById(tool + 'Tool').classList.remove('hidden');
+            
+            // Update button styles
+            document.querySelectorAll('.shape-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            currentTool = tool;
+            
+            // Initialize tool-specific functionality
+            if (tool === 'shapes') {
+                initializeGeometryCanvas();
+                selectShape('triangle');
+            } else if (tool === '3d') {
+                initialize3DCanvas();
+                update3DInputs();
+            } else if (tool === 'transform') {
+                initializeTransformCanvas();
+                selectTransformation('translate');
+            } else if (tool === 'proofs') {
+                initializeProofCanvas();
+                updateProofSteps();
+            } else if (tool === 'coordinate') {
+                initializeCoordinateCanvas();
+                updateCoordinateInputs();
+            }
+        }
+
+        // 2D Shapes functionality
+        function selectShape(shape) {
+            currentShape = shape;
+            updateShapeInputs();
+            updateGeometryCanvas();
+        }
+
+        function updateShapeInputs() {
+            const container = document.getElementById('shapeInputs');
+            container.innerHTML = '';
+            
+            switch (currentShape) {
+                case 'triangle':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Base (b)</label>
+                            <input type="number" id="triangleBase" value="10" step="0.1" class="dimension-input w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Height (h)</label>
+                            <input type="number" id="triangleHeight" value="8" step="0.1" class="dimension-input w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Side A</label>
+                            <input type="number" id="triangleSideA" value="6" step="0.1" class="dimension-input w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Side B</label>
+                            <input type="number" id="triangleSideB" value="8" step="0.1" class="dimension-input w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Side C</label>
+                            <input type="number" id="triangleSideC" value="10" step="0.1" class="dimension-input w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                    `;
+                    break;
+                case 'rectangle':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Length (l)</label>
+                            <input type="number" id="rectLength" value="12" step="0.1" class="dimension-input w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Width (w)</label>
+                            <input type="number" id="rectWidth" value="8" step="0.1" class="dimension-input w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                    `;
+                    break;
+                case 'circle':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Radius (r)</label>
+                            <input type="number" id="circleRadius" value="5" step="0.1" class="dimension-input w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                    `;
+                    break;
+                case 'polygon':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Number of Sides</label>
+                            <input type="number" id="polygonSides" value="6" min="3" max="12" class="dimension-input w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Side Length</label>
+                            <input type="number" id="polygonSideLength" value="4" step="0.1" class="dimension-input w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                    `;
+                    break;
+            }
+        }
+
+        function calculateShape() {
+            let area, perimeter, other, properties;
+            
+            switch (currentShape) {
+                case 'triangle':
+                    const base = parseFloat(document.getElementById('triangleBase').value);
+                    const height = parseFloat(document.getElementById('triangleHeight').value);
+                    const sideA = parseFloat(document.getElementById('triangleSideA').value);
+                    const sideB = parseFloat(document.getElementById('triangleSideB').value);
+                    const sideC = parseFloat(document.getElementById('triangleSideC').value);
+                    
+                    area = 0.5 * base * height;
+                    perimeter = sideA + sideB + sideC;
+                    other = `Type: ${getTriangleType(sideA, sideB, sideC)}`;
+                    properties = `Angles: ${calculateTriangleAngles(sideA, sideB, sideC).map(a => a.toFixed(1) + '°').join(', ')}`;
+                    break;
+                    
+                case 'rectangle':
+                    const length = parseFloat(document.getElementById('rectLength').value);
+                    const width = parseFloat(document.getElementById('rectWidth').value);
+                    
+                    area = length * width;
+                    perimeter = 2 * (length + width);
+                    other = `Diagonal: ${Math.sqrt(length * length + width * width).toFixed(2)}`;
+                    properties = `Aspect Ratio: ${(length/width).toFixed(2)}:1`;
+                    break;
+                    
+                case 'circle':
+                    const radius = parseFloat(document.getElementById('circleRadius').value);
+                    
+                    area = Math.PI * radius * radius;
+                    perimeter = 2 * Math.PI * radius;
+                    other = `Diameter: ${(2 * radius).toFixed(2)}`;
+                    properties = `Circumference: ${perimeter.toFixed(2)}`;
+                    break;
+                    
+                case 'polygon':
+                    const sides = parseInt(document.getElementById('polygonSides').value);
+                    const sideLength = parseFloat(document.getElementById('polygonSideLength').value);
+                    
+                    area = (sides * sideLength * sideLength) / (4 * Math.tan(Math.PI / sides));
+                    perimeter = sides * sideLength;
+                    other = `Interior Angle: ${((sides - 2) * 180 / sides).toFixed(1)}°`;
+                    properties = `Exterior Angle: ${(360 / sides).toFixed(1)}°`;
+                    break;
+            }
+            
+            displayShapeResults(area, perimeter, other, properties);
+            updateGeometryCanvas();
+        }
+
+        function getTriangleType(a, b, c) {
+            if (a === b && b === c) return 'Equilateral';
+            if (a === b || b === c || a === c) return 'Isosceles';
+            return 'Scalene';
+        }
+
+        function calculateTriangleAngles(a, b, c) {
+            const angleA = Math.acos((b*b + c*c - a*a) / (2*b*c)) * 180 / Math.PI;
+            const angleB = Math.acos((a*a + c*c - b*b) / (2*a*c)) * 180 / Math.PI;
+            const angleC = Math.acos((a*a + b*b - c*c) / (2*a*b)) * 180 / Math.PI;
+            return [angleA, angleB, angleC];
+        }
+
+        function displayShapeResults(area, perimeter, other, properties) {
+            const container = document.getElementById('shapeResults');
+            container.innerHTML = `
+                <div class="measurement-display rounded-lg p-4">
+                    <div class="text-sm text-gray-600">Area</div>
+                    <div class="text-2xl font-bold text-teal-600">${area.toFixed(2)}</div>
+                </div>
+                <div class="measurement-display rounded-lg p-4">
+                    <div class="text-sm text-gray-600">Perimeter</div>
+                    <div class="text-2xl font-bold text-teal-600">${perimeter.toFixed(2)}</div>
+                </div>
+                <div class="measurement-display rounded-lg p-4">
+                    <div class="text-sm text-gray-600">Other</div>
+                    <div class="text-lg font-bold text-teal-600">${other}</div>
+                </div>
+                <div class="measurement-display rounded-lg p-4">
+                    <div class="text-sm text-gray-600">Properties</div>
+                    <div class="text-lg font-bold text-teal-600">${properties}</div>
+                </div>
+            `;
+            
+            // Animate results
+            anime({
+                targets: '.measurement-display',
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 500,
+                delay: anime.stagger(100),
+                easing: 'easeOutCubic'
+            });
+        }
+
+        // Initialize geometry canvas with p5.js
+        function initializeGeometryCanvas() {
+            if (geometrySketch) {
+                geometrySketch.remove();
+            }
+            
+            geometrySketch = new p5((sketch) => {
+                sketch.setup = function() {
+                    const canvas = sketch.createCanvas(600, 400);
+                    canvas.parent('geometryCanvas');
+                    sketch.background(255);
+                };
+                
+                sketch.draw = function() {
+                    updateGeometryCanvas(sketch);
+                };
+            });
+        }
+
+        function updateGeometryCanvas(sketch) {
+            sketch.background(255);
+            sketch.stroke(0, 188, 212);
+            sketch.strokeWeight(2);
+            sketch.fill(0, 188, 212, 50);
+            
+            // Draw coordinate grid
+            sketch.stroke(200);
+            sketch.strokeWeight(1);
+            for (let i = 0; i <= sketch.width; i += 20) {
+                sketch.line(i, 0, i, sketch.height);
+            }
+            for (let i = 0; i <= sketch.height; i += 20) {
+                sketch.line(0, i, sketch.width, i);
+            }
+            
+            // Draw origin axes
+            sketch.stroke(100);
+            sketch.strokeWeight(2);
+            sketch.line(sketch.width/2, 0, sketch.width/2, sketch.height);
+            sketch.line(0, sketch.height/2, sketch.width, sketch.height/2);
+            
+            // Draw shape based on current selection
+            sketch.stroke(0, 188, 212);
+            sketch.strokeWeight(3);
+            sketch.fill(0, 188, 212, 100);
+            
+            const centerX = sketch.width / 2;
+            const centerY = sketch.height / 2;
+            
+            switch (currentShape) {
+                case 'triangle':
+                    const base = parseFloat(document.getElementById('triangleBase')?.value || 10) * 10;
+                    const height = parseFloat(document.getElementById('triangleHeight')?.value || 8) * 10;
+                    sketch.triangle(centerX - base/2, centerY + height/2, centerX + base/2, centerY + height/2, centerX, centerY - height/2);
+                    break;
+                    
+                case 'rectangle':
+                    const length = parseFloat(document.getElementById('rectLength')?.value || 12) * 10;
+                    const width = parseFloat(document.getElementById('rectWidth')?.value || 8) * 10;
+                    sketch.rect(centerX - length/2, centerY - width/2, length, width);
+                    break;
+                    
+                case 'circle':
+                    const radius = parseFloat(document.getElementById('circleRadius')?.value || 5) * 10;
+                    sketch.circle(centerX, centerY, radius * 2);
+                    break;
+                    
+                case 'polygon':
+                    const sides = parseInt(document.getElementById('polygonSides')?.value || 6);
+                    const sideLength = parseFloat(document.getElementById('polygonSideLength')?.value || 4) * 10;
+                    const angleStep = (2 * Math.PI) / sides;
+                    const radiusP = sideLength / (2 * Math.sin(Math.PI / sides));
+                    
+                    sketch.beginShape();
+                    for (let i = 0; i < sides; i++) {
+                        const angle = i * angleStep - Math.PI / 2;
+                        const x = centerX + radiusP * Math.cos(angle);
+                        const y = centerY + radiusP * Math.sin(angle);
+                        sketch.vertex(x, y);
+                    }
+                    sketch.endShape(sketch.CLOSE);
+                    break;
+            }
+        }
+
+        // 3D Shapes functionality
+        function update3DInputs() {
+            const shape = document.getElementById('shape3dSelect').value;
+            const container = document.getElementById('shape3dInputs');
+            container.innerHTML = '';
+            
+            switch (shape) {
+                case 'cube':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Side Length</label>
+                            <input type="number" id="cubeSide" value="5" step="0.1" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                    `;
+                    break;
+                case 'sphere':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Radius</label>
+                            <input type="number" id="sphereRadius" value="5" step="0.1" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                    `;
+                    break;
+                case 'cylinder':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Radius</label>
+                            <input type="number" id="cylinderRadius" value="3" step="0.1" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Height</label>
+                            <input type="number" id="cylinderHeight" value="8" step="0.1" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                    `;
+                    break;
+                case 'cone':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Radius</label>
+                            <input type="number" id="coneRadius" value="3" step="0.1" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Height</label>
+                            <input type="number" id="coneHeight" value="6" step="0.1" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                    `;
+                    break;
+            }
+        }
+
+        function calculate3DShape() {
+            const shape = document.getElementById('shape3dSelect').value;
+            let volume, surfaceArea;
+            
+            switch (shape) {
+                case 'cube':
+                    const side = parseFloat(document.getElementById('cubeSide').value);
+                    volume = side * side * side;
+                    surfaceArea = 6 * side * side;
+                    break;
+                case 'sphere':
+                    const radius = parseFloat(document.getElementById('sphereRadius').value);
+                    volume = (4/3) * Math.PI * radius * radius * radius;
+                    surfaceArea = 4 * Math.PI * radius * radius;
+                    break;
+                case 'cylinder':
+                    const cylRadius = parseFloat(document.getElementById('cylinderRadius').value);
+                    const cylHeight = parseFloat(document.getElementById('cylinderHeight').value);
+                    volume = Math.PI * cylRadius * cylRadius * cylHeight;
+                    surfaceArea = 2 * Math.PI * cylRadius * (cylRadius + cylHeight);
+                    break;
+                case 'cone':
+                    const coneRadius = parseFloat(document.getElementById('coneRadius').value);
+                    const coneHeight = parseFloat(document.getElementById('coneHeight').value);
+                    const slantHeight = Math.sqrt(coneRadius * coneRadius + coneHeight * coneHeight);
+                    volume = (1/3) * Math.PI * coneRadius * coneRadius * coneHeight;
+                    surfaceArea = Math.PI * coneRadius * (coneRadius + slantHeight);
+                    break;
+            }
+            
+            document.querySelector('#shape3dResults .measurement-display:first-child .text-2xl').textContent = volume.toFixed(2);
+            document.querySelector('#shape3dResults .measurement-display:last-child .text-2xl').textContent = surfaceArea.toFixed(2);
+        }
+
+        function initialize3DCanvas() {
+            // Placeholder for 3D visualization
+            document.getElementById('shape3dCanvas').innerHTML = '<div class="flex items-center justify-center h-full text-gray-500">3D Visualization Coming Soon</div>';
+        }
+
+        // Transformations functionality
+        function selectTransformation(transform) {
+            currentTransformation = transform;
+            updateTransformInputs();
+        }
+
+        function updateTransformInputs() {
+            const container = document.getElementById('transformInputs');
+            container.innerHTML = '';
+            
+            switch (currentTransformation) {
+                case 'translate':
+                    container.innerHTML = `
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">ΔX (Horizontal)</label>
+                                <input type="number" id="translateX" value="50" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">ΔY (Vertical)</label>
+                                <input type="number" id="translateY" value="30" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'rotate':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Rotation Angle (degrees)</label>
+                            <input type="number" id="rotationAngle" value="45" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Rotation Center</label>
+                            <select id="rotationCenter" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                <option value="origin">Origin (0,0)</option>
+                                <option value="center">Shape Center</option>
+                                <option value="custom">Custom Point</option>
+                            </select>
+                        </div>
+                    `;
+                    break;
+                case 'reflect':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Reflection Line</label>
+                            <select id="reflectionLine" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                <option value="x-axis">X-axis (y = 0)</option>
+                                <option value="y-axis">Y-axis (x = 0)</option>
+                                <option value="y=x">Line y = x</option>
+                                <option value="y=-x">Line y = -x</option>
+                                <option value="custom">Custom Line</option>
+                            </select>
+                        </div>
+                    `;
+                    break;
+                case 'scale':
+                    container.innerHTML = `
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Scale Factor X</label>
+                                <input type="number" id="scaleX" value="1.5" step="0.1" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Scale Factor Y</label>
+                                <input type="number" id="scaleY" value="1.5" step="0.1" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+        }
+
+        function applyTransformation() {
+            // Calculate transformation matrix and apply to shape
+            const matrix = calculateTransformationMatrix();
+            displayTransformationMatrix(matrix);
+            updateTransformCanvas();
+        }
+
+        function calculateTransformationMatrix() {
+            let matrix = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; // Identity matrix
+            
+            switch (currentTransformation) {
+                case 'translate':
+                    const tx = parseFloat(document.getElementById('translateX').value);
+                    const ty = parseFloat(document.getElementById('translateY').value);
+                    matrix = [[1, 0, tx], [0, 1, ty], [0, 0, 1]];
+                    break;
+                case 'rotate':
+                    const angle = parseFloat(document.getElementById('rotationAngle').value) * Math.PI / 180;
+                    matrix = [[Math.cos(angle), -Math.sin(angle), 0], [Math.sin(angle), Math.cos(angle), 0], [0, 0, 1]];
+                    break;
+                case 'reflect':
+                    const line = document.getElementById('reflectionLine').value;
+                    if (line === 'x-axis') matrix = [[1, 0, 0], [0, -1, 0], [0, 0, 1]];
+                    else if (line === 'y-axis') matrix = [[-1, 0, 0], [0, 1, 0], [0, 0, 1]];
+                    break;
+                case 'scale':
+                    const sx = parseFloat(document.getElementById('scaleX').value);
+                    const sy = parseFloat(document.getElementById('scaleY').value);
+                    matrix = [[sx, 0, 0], [0, sy, 0], [0, 0, 1]];
+                    break;
+            }
+            
+            return matrix;
+        }
+
+        function displayTransformationMatrix(matrix) {
+            const container = document.getElementById('matrixDisplay');
+            const content = document.getElementById('matrixContent');
+            
+            content.innerHTML = `
+                [${matrix[0][0].toFixed(2)}, ${matrix[0][1].toFixed(2)}, ${matrix[0][2].toFixed(2)}]<br>
+                [${matrix[1][0].toFixed(2)}, ${matrix[1][1].toFixed(2)}, ${matrix[1][2].toFixed(2)}]<br>
+                [${matrix[2][0].toFixed(2)}, ${matrix[2][1].toFixed(2)}, ${matrix[2][2].toFixed(2)}]
+            `;
+            
+            container.classList.remove('hidden');
+        }
+
+        function initializeTransformCanvas() {
+            if (transformSketch) {
+                transformSketch.remove();
+            }
+            
+            transformSketch = new p5((sketch) => {
+                sketch.setup = function() {
+                    const canvas = sketch.createCanvas(600, 400);
+                    canvas.parent('transformCanvas');
+                };
+                
+                sketch.draw = function() {
+                    updateTransformCanvas(sketch);
+                };
+            });
+        }
+
+        function updateTransformCanvas(sketch) {
+            sketch.background(255);
+            
+            // Draw coordinate grid
+            sketch.stroke(200);
+            sketch.strokeWeight(1);
+            for (let i = 0; i <= sketch.width; i += 20) {
+                sketch.line(i, 0, i, sketch.height);
+            }
+            for (let i = 0; i <= sketch.height; i += 20) {
+                sketch.line(0, i, sketch.width, i);
+            }
+            
+            // Draw original shape (rectangle)
+            sketch.stroke(0, 123, 255);
+            sketch.strokeWeight(3);
+            sketch.fill(0, 123, 255, 100);
+            sketch.rect(150, 150, 100, 60);
+            
+            // Draw transformed shape
+            sketch.stroke(0, 188, 212);
+            sketch.strokeWeight(3);
+            sketch.fill(0, 188, 212, 100);
+            
+            // Apply transformation based on current selection
+            sketch.push();
+            sketch.translate(300, 200);
+            
+            switch (currentTransformation) {
+                case 'translate':
+                    const tx = parseFloat(document.getElementById('translateX')?.value || 0);
+                    const ty = parseFloat(document.getElementById('translateY')?.value || 0);
+                    sketch.translate(tx, ty);
+                    break;
+                case 'rotate':
+                    const angle = parseFloat(document.getElementById('rotationAngle')?.value || 0);
+                    sketch.rotate(angle * Math.PI / 180);
+                    break;
+                case 'scale':
+                    const sx = parseFloat(document.getElementById('scaleX')?.value || 1);
+                    const sy = parseFloat(document.getElementById('scaleY')?.value || 1);
+                    sketch.scale(sx, sy);
+                    break;
+            }
+            
+            sketch.rect(-50, -30, 100, 60);
+            sketch.pop();
+        }
+
+        // Geometric Proofs functionality
+        function updateProofSteps() {
+            const proofType = document.getElementById('proofType').value;
+            const container = document.getElementById('proofSteps');
+            
+            const proofSteps = {
+                'triangle-sum': [
+                    'Given: Triangle ABC',
+                    'Draw line DE through A parallel to BC',
+                    '∠DAB = ∠ABC (alternate interior angles)',
+                    '∠EAC = ∠ACB (alternate interior angles)',
+                    '∠DAB + ∠BAC + ∠EAC = 180° (straight line)',
+                    'Therefore: ∠ABC + ∠BAC + ∠ACB = 180°'
+                ],
+                'pythagorean': [
+                    'Given: Right triangle with legs a, b and hypotenuse c',
+                    'Construct square with side length (a + b)',
+                    'Area of large square = (a + b)²',
+                    'Area can also be calculated as: 4 triangles + inner square',
+                    '4 × (½ab) + c² = 2ab + c²',
+                    'Setting equal: (a + b)² = 2ab + c²',
+                    'Expanding: a² + 2ab + b² = 2ab + c²',
+                    'Therefore: a² + b² = c²'
+                ]
+            };
+            
+            const steps = proofSteps[proofType] || proofSteps['triangle-sum'];
+            container.innerHTML = '';
+            
+            steps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'proof-step bg-white rounded-lg p-3 shadow-sm mb-2';
+                stepElement.innerHTML = `
+                    <div class="flex items-start space-x-3">
+                        <div class="w-6 h-6 bg-teal-500 text-white rounded-full flex items-center justify-center text-xs font-bold">
+                            ${index + 1}
+                        </div>
+                        <div class="flex-1">
+                            <input type="checkbox" class="mr-2" onchange="highlightProofStep(${index})">
+                            <span>${step}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(stepElement);
+            });
+        }
+
+        function validateProof() {
+            const checkedSteps = document.querySelectorAll('#proofSteps input[type="checkbox"]:checked');
+            const totalSteps = document.querySelectorAll('#proofSteps input[type="checkbox"]').length;
+            
+            if (checkedSteps.length === totalSteps) {
+                alert('✓ Proof completed successfully! All steps have been verified.');
+            } else {
+                alert(`Proof incomplete. Please check all ${totalSteps} steps to complete the proof.`);
+            }
+        }
+
+        function highlightProofStep(stepIndex) {
+            // Highlight corresponding step in the proof visualization
+            console.log(`Highlighting proof step ${stepIndex}`);
+        }
+
+        function initializeProofCanvas() {
+            if (proofSketch) {
+                proofSketch.remove();
+            }
+            
+            proofSketch = new p5((sketch) => {
+                sketch.setup = function() {
+                    const canvas = sketch.createCanvas(600, 400);
+                    canvas.parent('proofCanvas');
+                };
+                
+                sketch.draw = function() {
+                    updateProofCanvas(sketch);
+                };
+            });
+        }
+
+        function updateProofCanvas(sketch) {
+            sketch.background(255);
+            
+            // Draw proof diagram based on selected type
+            const proofType = document.getElementById('proofType').value;
+            
+            sketch.stroke(0, 188, 212);
+            sketch.strokeWeight(2);
+            sketch.fill(0, 188, 212, 50);
+            
+            switch (proofType) {
+                case 'triangle-sum':
+                    // Draw triangle with parallel line
+                    sketch.triangle(200, 300, 300, 300, 250, 200);
+                    sketch.line(150, 200, 350, 200); // Parallel line
+                    break;
+                case 'pythagorean':
+                    // Draw right triangle
+                    sketch.triangle(200, 300, 350, 300, 200, 150);
+                    // Draw squares on sides
+                    sketch.rect(200, 300, 150, 150); // Square on side a
+                    sketch.rect(350, 300, 150, -150); // Square on side b
+                    sketch.rect(200, 150, -150, 150); // Square on side c
+                    break;
+            }
+        }
+
+        // Coordinate Geometry functionality
+        function updateCoordinateInputs() {
+            const type = document.getElementById('coordinateType').value;
+            const container = document.getElementById('coordinateInputs');
+            container.innerHTML = '';
+            
+            switch (type) {
+                case 'distance':
+                case 'midpoint':
+                case 'slope':
+                    container.innerHTML = `
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Point 1 (x₁, y₁)</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="number" id="x1" placeholder="x₁" class="px-3 py-2 border border-gray-300 rounded-lg">
+                                    <input type="number" id="y1" placeholder="y₁" class="px-3 py-2 border border-gray-300 rounded-lg">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Point 2 (x₂, y₂)</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="number" id="x2" placeholder="x₂" class="px-3 py-2 border border-gray-300 rounded-lg">
+                                    <input type="number" id="y2" placeholder="y₂" class="px-3 py-2 border border-gray-300 rounded-lg">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'equation':
+                    container.innerHTML = `
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Point (x₁, y₁)</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="number" id="x1" placeholder="x₁" class="px-3 py-2 border border-gray-300 rounded-lg">
+                                    <input type="number" id="y1" placeholder="y₁" class="px-3 py-2 border border-gray-300 rounded-lg">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Slope (m)</label>
+                                <input type="number" id="slope" placeholder="slope" step="0.1" class="px-3 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'area':
+                    container.innerHTML = `
+                        <div class="space-y-2">
+                            <label class="block text-sm font-medium text-gray-700">Vertices (enter at least 3 points)</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" id="x1" placeholder="x₁" class="px-3 py-2 border border-gray-300 rounded-lg">
+                                <input type="number" id="y1" placeholder="y₁" class="px-3 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" id="x2" placeholder="x₂" class="px-3 py-2 border border-gray-300 rounded-lg">
+                                <input type="number" id="y2" placeholder="y₂" class="px-3 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" id="x3" placeholder="x₃" class="px-3 py-2 border border-gray-300 rounded-lg">
+                                <input type="number" id="y3" placeholder="y₃" class="px-3 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+        }
+
+        function calculateCoordinate() {
+            const type = document.getElementById('coordinateType').value;
+            let result;
+            
+            switch (type) {
+                case 'distance':
+                    const x1 = parseFloat(document.getElementById('x1').value);
+                    const y1 = parseFloat(document.getElementById('y1').value);
+                    const x2 = parseFloat(document.getElementById('x2').value);
+                    const y2 = parseFloat(document.getElementById('y2').value);
+                    result = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
+                    alert(`Distance: ${result.toFixed(2)} units`);
+                    break;
+                case 'midpoint':
+                    const mx1 = parseFloat(document.getElementById('x1').value);
+                    const my1 = parseFloat(document.getElementById('y1').value);
+                    const mx2 = parseFloat(document.getElementById('x2').value);
+                    const my2 = parseFloat(document.getElementById('y2').value);
+                    const midX = (mx1 + mx2) / 2;
+                    const midY = (my1 + my2) / 2;
+                    alert(`Midpoint: (${midX.toFixed(2)}, ${midY.toFixed(2)})`);
+                    break;
+                case 'slope':
+                    const sx1 = parseFloat(document.getElementById('x1').value);
+                    const sy1 = parseFloat(document.getElementById('y1').value);
+                    const sx2 = parseFloat(document.getElementById('x2').value);
+                    const sy2 = parseFloat(document.getElementById('y2').value);
+                    result = (sy2 - sy1) / (sx2 - sx1);
+                    alert(`Slope: ${result.toFixed(2)}`);
+                    break;
+            }
+            
+            updateCoordinateCanvas();
+        }
+
+        function initializeCoordinateCanvas() {
+            if (coordinateSketch) {
+                coordinateSketch.remove();
+            }
+            
+            coordinateSketch = new p5((sketch) => {
+                sketch.setup = function() {
+                    const canvas = sketch.createCanvas(600, 400);
+                    canvas.parent('coordinateCanvas');
+                };
+                
+                sketch.draw = function() {
+                    updateCoordinateCanvas(sketch);
+                };
+            });
+        }
+
+        function updateCoordinateCanvas(sketch) {
+            sketch.background(255);
+            
+            // Draw coordinate grid
+            sketch.stroke(200);
+            sketch.strokeWeight(1);
+            for (let i = 0; i <= sketch.width; i += 20) {
+                sketch.line(i, 0, i, sketch.height);
+            }
+            for (let i = 0; i <= sketch.height; i += 20) {
+                sketch.line(0, i, sketch.width, i);
+            }
+            
+            // Draw axes
+            sketch.stroke(0);
+            sketch.strokeWeight(2);
+            sketch.line(sketch.width/2, 0, sketch.width/2, sketch.height);
+            sketch.line(0, sketch.height/2, sketch.width, sketch.height/2);
+            
+            // Draw points if they exist
+            const type = document.getElementById('coordinateType').value;
+            if (type === 'distance' || type === 'midpoint' || type === 'slope') {
+                const x1 = parseFloat(document.getElementById('x1')?.value);
+                const y1 = parseFloat(document.getElementById('y1')?.value);
+                const x2 = parseFloat(document.getElementById('x2')?.value);
+                const y2 = parseFloat(document.getElementById('y2')?.value);
+                
+                if (!isNaN(x1) && !isNaN(y1)) {
+                    sketch.fill(255, 0, 0);
+                    sketch.noStroke();
+                    sketch.circle(sketch.width/2 + x1 * 20, sketch.height/2 - y1 * 20, 8);
+                }
+                
+                if (!isNaN(x2) && !isNaN(y2)) {
+                    sketch.fill(0, 0, 255);
+                    sketch.noStroke();
+                    sketch.circle(sketch.width/2 + x2 * 20, sketch.height/2 - y2 * 20, 8);
+                    
+                    // Draw line between points
+                    if (!isNaN(x1) && !isNaN(y1)) {
+                        sketch.stroke(0, 188, 212);
+                        sketch.strokeWeight(2);
+                        sketch.line(sketch.width/2 + x1 * 20, sketch.height/2 - y1 * 20,
+                                   sketch.width/2 + x2 * 20, sketch.height/2 - y2 * 20);
+                    }
+                }
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeGeometryCanvas();
+            selectShape('triangle');
+        });
+    </script>
+</body>
+</html>

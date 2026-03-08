@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Middle School Math - Math Magician</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/3.0.3/plotly.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .hero-bg {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .middle-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(0, 188, 212, 0.2);
+        }
+        .fraction-visual {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-left: 4px solid #00bcd4;
+        }
+        .ratio-circle {
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        .ratio-circle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0, 188, 212, 0.3);
+        }
+        .decimal-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 4px;
+            background: #e0e0e0;
+            outline: none;
+        }
+        .decimal-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #00bcd4;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 188, 212, 0.3);
+        }
+        .percentage-bar {
+            height: 20px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #4caf50, #ffeb3b, #f44336);
+            transition: all 0.3s ease;
+        }
+        .conversion-tool {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        .conversion-tool:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 188, 212, 0.15);
+        }
+        .word-problem-card {
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            border-left: 4px solid #00bcd4;
+            transition: all 0.3s ease;
+        }
+        .word-problem-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 8px 25px rgba(0, 188, 212, 0.15);
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center space-x-3">
+                        <img src="resources/magician-hat-logo.png" alt="Math Magician Logo" class="h-10 w-10">
+                        <h1 class="text-2xl font-bold text-gray-900">Math Magician</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                    <a href="elementary.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Elementary</a>
+                    <a href="middle.html" class="text-gray-900 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium border-b-2 border-teal-500">Middle School</a>
+                    <a href="algebra.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Algebra</a>
+                    <a href="geometry.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Geometry</a>
+                    <a href="calculus.html" class="text-gray-700 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium">Calculus</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg py-20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h1 class="text-5xl font-bold text-white mb-6 font-playfair">
+                Middle School <span class="text-teal-300">Math</span>
+            </h1>
+            <p class="text-xl text-gray-200 mb-12 max-w-3xl mx-auto">
+                Master fractions, decimals, ratios, and basic algebra with interactive tools and step-by-step guidance.
+            </p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4">
+            <!-- Tool Selection -->
+            <div class="flex flex-wrap justify-center mb-12 space-x-4">
+                <button class="tool-tab active px-6 py-3 rounded-lg font-semibold bg-white border border-gray-200" onclick="switchMiddleTool('fractions')">
+                    Fractions
+                </button>
+                <button class="tool-tab px-6 py-3 rounded-lg font-semibold bg-white border border-gray-200" onclick="switchMiddleTool('decimals')">
+                    Decimals
+                </button>
+                <button class="tool-tab px-6 py-3 rounded-lg font-semibold bg-white border border-gray-200" onclick="switchMiddleTool('ratios')">
+                    Ratios & Proportions
+                </button>
+                <button class="tool-tab px-6 py-3 rounded-lg font-semibold bg-white border border-gray-200" onclick="switchMiddleTool('algebra')">
+                    Basic Algebra
+                </button>
+                <button class="tool-tab px-6 py-3 rounded-lg font-semibold bg-white border border-gray-200" onclick="switchMiddleTool('wordproblems')">
+                    Word Problems
+                </button>
+            </div>
+
+            <!-- Fractions Tool -->
+            <div id="fractionsTool" class="middle-content">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="middle-card rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Fraction Calculator</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Operation:</label>
+                            <select id="fractionOperation" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                                <option value="add">Add Fractions</option>
+                                <option value="subtract">Subtract Fractions</option>
+                                <option value="multiply">Multiply Fractions</option>
+                                <option value="divide">Divide Fractions</option>
+                                <option value="simplify">Simplify Fraction</option>
+                                <option value="convert">Convert to Decimal</option>
+                            </select>
+                        </div>
+
+                        <div id="fractionInputs" class="space-y-4 mb-6">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">First Fraction</label>
+                                    <div class="flex items-center space-x-2">
+                                        <input type="number" id="num1" class="w-16 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="1">
+                                        <span class="text-gray-500">/</span>
+                                        <input type="number" id="den1" class="w-16 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="2">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Second Fraction</label>
+                                    <div class="flex items-center space-x-2">
+                                        <input type="number" id="num2" class="w-16 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="1">
+                                        <span class="text-gray-500">/</span>
+                                        <input type="number" id="den2" class="w-16 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="3">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="calculateFractions()" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300">
+                            Calculate
+                        </button>
+
+                        <!-- Fraction Visualizer -->
+                        <div class="mt-8">
+                            <h4 class="font-semibold text-gray-800 mb-4">Fraction Visualizer</h4>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="text-center">
+                                    <div class="text-sm text-gray-600 mb-2">First Fraction</div>
+                                    <div id="fraction1Visual" class="w-24 h-24 border-2 border-gray-300 rounded-lg mx-auto"></div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-sm text-gray-600 mb-2">Second Fraction</div>
+                                    <div id="fraction2Visual" class="w-24 h-24 border-2 border-gray-300 rounded-lg mx-auto"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results and Visualization -->
+                    <div class="space-y-8">
+                        <!-- Results -->
+                        <div class="middle-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Results</h3>
+                            <div id="fractionResults" class="space-y-4">
+                                <p class="text-gray-600">Enter fractions and select an operation to see the step-by-step solution.</p>
+                            </div>
+                        </div>
+
+                        <!-- Equivalent Fractions -->
+                        <div class="middle-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Equivalent Fractions</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Find equivalent fractions for:</label>
+                                    <div class="flex items-center space-x-2 mb-4">
+                                        <input type="number" id="eqNum" class="w-16 h-10 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="1">
+                                        <span class="text-gray-500">/</span>
+                                        <input type="number" id="eqDen" class="w-16 h-10 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="2">
+                                    </div>
+                                    <button onclick="findEquivalentFractions()" class="bg-teal-500 text-white px-4 py-2 rounded-lg hover:bg-teal-600 transition-colors">
+                                        Find Equivalents
+                                    </button>
+                                </div>
+                                <div id="equivalentFractions" class="mt-4"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Decimals Tool -->
+            <div id="decimalsTool" class="middle-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="middle-card rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Decimal Calculator</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Operation:</label>
+                            <select id="decimalOperation" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                                <option value="add">Add Decimals</option>
+                                <option value="subtract">Subtract Decimals</option>
+                                <option value="multiply">Multiply Decimals</option>
+                                <option value="divide">Divide Decimals</option>
+                                <option value="round">Round Decimal</option>
+                                <option value="convert">Convert to Fraction</option>
+                            </select>
+                        </div>
+
+                        <div id="decimalInputs" class="space-y-4 mb-6">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">First Number</label>
+                                    <input type="number" step="0.01" id="decimal1" class="w-full h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="0.00">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Second Number</label>
+                                    <input type="number" step="0.01" id="decimal2" class="w-full h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="0.00">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="calculateDecimals()" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300">
+                            Calculate
+                        </button>
+
+                        <!-- Decimal Number Line -->
+                        <div class="mt-8">
+                            <h4 class="font-semibold text-gray-800 mb-4">Decimal Number Line (0-2)</h4>
+                            <div class="relative h-12 bg-gray-200 rounded-lg">
+                                <div class="absolute top-0 left-0 w-full h-full flex items-center">
+                                    <div class="w-full h-1 bg-gray-400 relative">
+                                        <div id="decimalMarker" class="absolute w-4 h-4 bg-teal-500 rounded-full -top-1.5 transition-all duration-300" style="left: 0%;"></div>
+                                    </div>
+                                </div>
+                                <div class="absolute bottom-0 left-0 w-full flex justify-between text-xs text-gray-600 px-1">
+                                    <span>0</span>
+                                    <span>0.5</span>
+                                    <span>1.0</span>
+                                    <span>1.5</span>
+                                    <span>2.0</span>
+                                </div>
+                            </div>
+                            <input type="range" id="decimalSlider" min="0" max="2" step="0.1" value="0" class="decimal-slider w-full mt-4" oninput="updateDecimalPosition(this.value)">
+                            <div class="text-center mt-2">
+                                <span class="text-lg font-bold text-teal-600" id="decimalValue">0.0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results and Place Value -->
+                    <div class="space-y-8">
+                        <!-- Results -->
+                        <div class="middle-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Results</h3>
+                            <div id="decimalResults" class="space-y-4">
+                                <p class="text-gray-600">Enter decimal numbers and select an operation to see the calculation.</p>
+                            </div>
+                        </div>
+
+                        <!-- Place Value -->
+                        <div class="middle-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Place Value</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Enter a decimal:</label>
+                                    <input type="number" step="0.001" id="placeValueInput" class="w-full h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="123.456" oninput="showPlaceValue()">
+                                </div>
+                                <div id="placeValueDisplay" class="bg-gray-50 rounded-lg p-4">
+                                    <!-- Place value breakdown will appear here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ratios & Proportions Tool -->
+            <div id="ratiosTool" class="middle-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="middle-card rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Ratios & Proportions</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tool:</label>
+                            <select id="ratioTool" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" onchange="updateRatioInputs()">
+                                <option value="ratio">Simplify Ratio</option>
+                                <option value="proportion">Solve Proportion</option>
+                                <option value="percentage">Convert to Percentage</option>
+                                <option value="unit-rate">Find Unit Rate</option>
+                            </select>
+                        </div>
+
+                        <div id="ratioInputs" class="space-y-4 mb-6">
+                            <!-- Dynamic ratio inputs -->
+                        </div>
+
+                        <button onclick="calculateRatios()" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300">
+                            Calculate
+                        </button>
+
+                        <!-- Visual Ratio Representation -->
+                        <div class="mt-8">
+                            <h4 class="font-semibold text-gray-800 mb-4">Visual Representation</h4>
+                            <div class="flex items-center justify-center space-x-4">
+                                <div class="text-center">
+                                    <div id="ratio1Visual" class="w-16 h-16 bg-blue-500 rounded-lg mb-2"></div>
+                                    <div class="text-sm text-gray-600">Part 1</div>
+                                </div>
+                                <span class="text-2xl">:</span>
+                                <div class="text-center">
+                                    <div id="ratio2Visual" class="w-16 h-16 bg-green-500 rounded-lg mb-2"></div>
+                                    <div class="text-sm text-gray-600">Part 2</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results and Applications -->
+                    <div class="space-y-8">
+                        <!-- Results -->
+                        <div class="middle-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Results</h3>
+                            <div id="ratioResults" class="space-y-4">
+                                <p class="text-gray-600">Enter ratio values to see calculations and explanations.</p>
+                            </div>
+                        </div>
+
+                        <!-- Real-world Applications -->
+                        <div class="middle-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Real-World Applications</h3>
+                            <div class="space-y-4">
+                                <div class="conversion-tool">
+                                    <h4 class="font-semibold text-gray-800 mb-2">Recipe Scaling</h4>
+                                    <p class="text-sm text-gray-600 mb-3">Original recipe serves 4, you need to serve 6</p>
+                                    <div class="grid grid-cols-2 gap-2 text-sm">
+                                        <div>Original: 2 cups flour</div>
+                                        <div>Scaled: 3 cups flour</div>
+                                        <div>Original: 1 cup sugar</div>
+                                        <div>Scaled: 1.5 cups sugar</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="conversion-tool">
+                                    <h4 class="font-semibold text-gray-800 mb-2">Map Scale</h4>
+                                    <p class="text-sm text-gray-600 mb-3">1 inch = 5 miles</p>
+                                    <div class="text-sm text-gray-600">
+                                        If two cities are 3.5 inches apart on the map, they're actually 17.5 miles apart.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Basic Algebra Tool -->
+            <div id="algebraTool" class="middle-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="middle-card rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Basic Algebra</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Problem Type:</label>
+                            <select id="algebraType" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                                <option value="one-step">One-Step Equations</option>
+                                <option value="two-step">Two-Step Equations</option>
+                                <option value="inequalities">Simple Inequalities</option>
+                                <option value="word-problems">Word Problems</option>
+                            </select>
+                        </div>
+
+                        <div id="algebraInputs" class="space-y-4 mb-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Equation:</label>
+                                <div class="flex items-center justify-center space-x-2 p-4 bg-gray-50 rounded-lg">
+                                    <input type="number" id="coefficient" class="w-16 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="2">
+                                    <span class="text-lg">x</span>
+                                    <select id="operation" class="border-2 border-gray-300 rounded-lg px-2 py-1">
+                                        <option value="+">+</option>
+                                        <option value="-">−</option>
+                                        <option value="×">×</option>
+                                        <option value="÷">÷</option>
+                                    </select>
+                                    <input type="number" id="constant" class="w-16 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="5">
+                                    <span class="text-lg">=</span>
+                                    <input type="number" id="result" class="w-16 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="13">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="solveAlgebra()" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300">
+                            Solve Equation
+                        </button>
+
+                        <!-- Balance Scale Visualization -->
+                        <div class="mt-8">
+                            <h4 class="font-semibold text-gray-800 mb-4">Balance Scale</h4>
+                            <div class="relative h-32 bg-gray-100 rounded-lg flex items-center justify-center">
+                                <div class="absolute top-4 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-gray-600"></div>
+                                <div class="absolute top-8 left-8 w-16 h-16 bg-blue-200 border-2 border-blue-400 rounded-lg flex items-center justify-center" id="leftSide">
+                                    <span class="text-sm font-bold">2x + 5</span>
+                                </div>
+                                <div class="absolute top-8 right-8 w-16 h-16 bg-green-200 border-2 border-green-400 rounded-lg flex items-center justify-center" id="rightSide">
+                                    <span class="text-sm font-bold">13</span>
+                                </div>
+                                <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 w-2 h-8 bg-gray-600"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results and Learning -->
+                    <div class="space-y-8">
+                        <!-- Results -->
+                        <div class="middle-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Solution Steps</h3>
+                            <div id="algebraResults" class="space-y-4">
+                                <p class="text-gray-600">Enter an equation to see the step-by-step solution process.</p>
+                            </div>
+                        </div>
+
+                        <!-- Practice Problems -->
+                        <div class="middle-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Practice Problems</h3>
+                            <div class="space-y-3">
+                                <button onclick="loadPracticeProblem('easy')" class="w-full text-left p-3 bg-gray-50 rounded-lg hover:bg-teal-50 transition-colors">
+                                    <span class="font-medium">Easy:</span> x + 7 = 15
+                                </button>
+                                <button onclick="loadPracticeProblem('medium')" class="w-full text-left p-3 bg-gray-50 rounded-lg hover:bg-teal-50 transition-colors">
+                                    <span class="font-medium">Medium:</span> 3x - 4 = 11
+                                </button>
+                                <button onclick="loadPracticeProblem('hard')" class="w-full text-left p-3 bg-gray-50 rounded-lg hover:bg-teal-50 transition-colors">
+                                    <span class="font-medium">Hard:</span> 2x + 3 = x + 8
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Word Problems Tool -->
+            <div id="wordproblemsTool" class="middle-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="middle-card rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Middle School Word Problems</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Problem Category:</label>
+                            <select id="wordProblemCategory" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                                <option value="fractions">Fraction Problems</option>
+                                <option value="percentages">Percentage Problems</option>
+                                <option value="ratios">Ratio Problems</option>
+                                <option value="geometry">Geometry Problems</option>
+                                <option value="algebra">Algebra Problems</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Difficulty Level:</label>
+                            <select id="difficultyLevel" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                                <option value="easy">Easy</option>
+                                <option value="medium">Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Word Problem:</label>
+                            <div id="wordProblemDisplay" class="word-problem-card p-4 rounded-lg">
+                                <p class="text-gray-800">Select a category and difficulty level to generate a word problem.</p>
+                            </div>
+                        </div>
+
+                        <button onclick="generateWordProblem()" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-teal-600 hover:to-teal-700 transition-all duration-300">
+                            Generate Word Problem
+                        </button>
+
+                        <button onclick="solveWordProblem()" class="w-full mt-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-purple-600 hover:to-purple-700 transition-all duration-300">
+                            Solve Problem
+                        </button>
+                    </div>
+
+                    <!-- Solution Steps -->
+                    <div class="space-y-8">
+                        <!-- Solution -->
+                        <div class="middle-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Solution Steps</h3>
+                            <div id="wordProblemSolution" class="space-y-4">
+                                <p class="text-gray-600">Generate a word problem to see the step-by-step solution process.</p>
+                            </div>
+                        </div>
+
+                        <!-- Problem Solving Tips -->
+                        <div class="middle-card rounded-2xl p-8">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">Problem Solving Tips</h3>
+                            <div class="space-y-3 text-sm text-gray-600">
+                                <div class="flex items-start space-x-2">
+                                    <span class="w-6 h-6 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-xs font-bold mt-0.5">1</span>
+                                    <div>
+                                        <strong>Read carefully:</strong> Understand what the problem is asking
+                                    </div>
+                                </div>
+                                <div class="flex items-start space-x-2">
+                                    <span class="w-6 h-6 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-xs font-bold mt-0.5">2</span>
+                                    <div>
+                                        <strong>Identify key information:</strong> What numbers and relationships are given?
+                                    </div>
+                                </div>
+                                <div class="flex items-start space-x-2">
+                                    <span class="w-6 h-6 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-xs font-bold mt-0.5">3</span>
+                                    <div>
+                                        <strong>Choose a strategy:</strong> What math operation should you use?
+                                    </div>
+                                </div>
+                                <div class="flex items-start space-x-2">
+                                    <span class="w-6 h-6 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-xs font-bold mt-0.5">4</span>
+                                    <div>
+                                        <strong>Solve step by step:</strong> Show all your work
+                                    </div>
+                                </div>
+                                <div class="flex items-start space-x-2">
+                                    <span class="w-6 h-6 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-xs font-bold mt-0.5">5</span>
+                                    <div>
+                                        <strong>Check your answer:</strong> Does it make sense in the context?
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold mb-2">Math Magician</h3>
+                <p class="text-gray-400">Making mathematics accessible and engaging for everyone</p>
+            </div>
+            <div class="border-t border-gray-800 pt-6">
+                <p class="text-gray-400">
+                    © 2024 Math Magician. All rights reserved. 
+                    <span class="text-teal-400">Contact: andychen89766@gmail.com</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Middle School Math JavaScript
+        let currentMiddleTool = 'fractions';
+
+        // Switch between middle school tools
+        function switchMiddleTool(tool) {
+            // Hide all tools
+            document.querySelectorAll('.middle-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Show selected tool
+            document.getElementById(tool + 'Tool').classList.remove('hidden');
+            
+            // Update tab styles
+            document.querySelectorAll('.tool-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            currentMiddleTool = tool;
+        }
+
+        // Fraction Functions
+        function calculateFractions() {
+            const operation = document.getElementById('fractionOperation').value;
+            const num1 = parseInt(document.getElementById('num1').value) || 0;
+            const den1 = parseInt(document.getElementById('den1').value) || 1;
+            const num2 = parseInt(document.getElementById('num2').value) || 0;
+            const den2 = parseInt(document.getElementById('den2').value) || 1;
+            
+            if (den1 === 0 || den2 === 0) {
+                alert('Denominator cannot be zero!');
+                return;
+            }
+            
+            let result, steps;
+            
+            switch (operation) {
+                case 'add':
+                    result = addFractions(num1, den1, num2, den2);
+                    steps = generateFractionSteps(num1, den1, num2, den2, 'add');
+                    break;
+                case 'subtract':
+                    result = subtractFractions(num1, den1, num2, den2);
+                    steps = generateFractionSteps(num1, den1, num2, den2, 'subtract');
+                    break;
+                case 'multiply':
+                    result = multiplyFractions(num1, den1, num2, den2);
+                    steps = generateFractionSteps(num1, den1, num2, den2, 'multiply');
+                    break;
+                case 'divide':
+                    result = divideFractions(num1, den1, num2, den2);
+                    steps = generateFractionSteps(num1, den1, num2, den2, 'divide');
+                    break;
+                case 'simplify':
+                    result = simplifyFraction(num1, den1);
+                    steps = generateSimplifySteps(num1, den1);
+                    break;
+                case 'convert':
+                    result = convertToDecimal(num1, den1);
+                    steps = generateConvertSteps(num1, den1);
+                    break;
+            }
+            
+            displayFractionResults(steps, result, operation);
+            visualizeFractions(num1, den1, num2, den2);
+        }
+
+        function addFractions(num1, den1, num2, den2) {
+            if (den1 === den2) {
+                return { num: num1 + num2, den: den1 };
+            } else {
+                const lcm = findLCM(den1, den2);
+                const newNum1 = num1 * (lcm / den1);
+                const newNum2 = num2 * (lcm / den2);
+                return { num: newNum1 + newNum2, den: lcm };
+            }
+        }
+
+        function subtractFractions(num1, den1, num2, den2) {
+            if (den1 === den2) {
+                return { num: num1 - num2, den: den1 };
+            } else {
+                const lcm = findLCM(den1, den2);
+                const newNum1 = num1 * (lcm / den1);
+                const newNum2 = num2 * (lcm / den2);
+                return { num: newNum1 - newNum2, den: lcm };
+            }
+        }
+
+        function multiplyFractions(num1, den1, num2, den2) {
+            return { num: num1 * num2, den: den1 * den2 };
+        }
+
+        function divideFractions(num1, den1, num2, den2) {
+            return { num: num1 * den2, den: den1 * num2 };
+        }
+
+        function simplifyFraction(num, den) {
+            const gcd = findGCD(Math.abs(num), Math.abs(den));
+            return { num: num / gcd, den: den / gcd };
+        }
+
+        function convertToDecimal(num, den) {
+            return (num / den).toFixed(4);
+        }
+
+        function findGCD(a, b) {
+            while (b !== 0) {
+                let temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return a;
+        }
+
+        function findLCM(a, b) {
+            return (a * b) / findGCD(a, b);
+        }
+
+        function generateFractionSteps(num1, den1, num2, den2, operation) {
+            const steps = [];
+            
+            steps.push({
+                title: "Original Problem",
+                content: `${num1}/${den1} ${getOperationSymbol(operation)} ${num2}/${den2}`,
+                equation: `${num1}/${den1} ${getOperationSymbol(operation)} ${num2}/${den2}`
+            });
+            
+            if (operation === 'add' || operation === 'subtract') {
+                if (den1 !== den2) {
+                    const lcm = findLCM(den1, den2);
+                    steps.push({
+                        title: "Find Common Denominator",
+                        content: `Find the least common multiple of ${den1} and ${den2}`,
+                        equation: `LCM(${den1}, ${den2}) = ${lcm}`
+                    });
+                    
+                    const newNum1 = num1 * (lcm / den1);
+                    const newNum2 = num2 * (lcm / den2);
+                    
+                    steps.push({
+                        title: "Convert to Equivalent Fractions",
+                        content: `Convert both fractions to have denominator ${lcm}`,
+                        equation: `${num1}/${den1} = ${newNum1}/${lcm}, ${num2}/${den2} = ${newNum2}/${lcm}`
+                    });
+                    
+                    const result = operation === 'add' ? newNum1 + newNum2 : newNum1 - newNum2;
+                    steps.push({
+                        title: "Perform Operation",
+                        content: `${operation === 'add' ? 'Add' : 'Subtract'} the numerators`,
+                        equation: `${newNum1}/${lcm} ${getOperationSymbol(operation)} ${newNum2}/${lcm} = ${result}/${lcm}`
+                    });
+                } else {
+                    const result = operation === 'add' ? num1 + num2 : num1 - num2;
+                    steps.push({
+                        title: "Perform Operation",
+                        content: `${operation === 'add' ? 'Add' : 'Subtract'} the numerators`,
+                        equation: `${num1}/${den1} ${getOperationSymbol(operation)} ${num2}/${den2} = ${result}/${den1}`
+                    });
+                }
+            } else if (operation === 'multiply') {
+                steps.push({
+                    title: "Multiply Numerators",
+                    content: "Multiply the top numbers together",
+                    equation: `${num1} × ${num2} = ${num1 * num2}`
+                });
+                
+                steps.push({
+                    title: "Multiply Denominators",
+                    content: "Multiply the bottom numbers together",
+                    equation: `${den1} × ${den2} = ${den1 * den2}`
+                });
+                
+                steps.push({
+                    title: "Result",
+                    content: "The product of the fractions",
+                    equation: `${num1 * num2}/${den1 * den2}`
+                });
+            } else if (operation === 'divide') {
+                steps.push({
+                    title: "Invert and Multiply",
+                    content: "Flip the second fraction and multiply",
+                    equation: `${num1}/${den1} ÷ ${num2}/${den2} = ${num1}/${den1} × ${den2}/${num2}`
+                });
+                
+                steps.push({
+                    title: "Multiply Fractions",
+                    content: "Multiply the numerators and denominators",
+                    equation: `${num1} × ${den2} = ${num1 * den2}, ${den1} × ${num2} = ${den1 * num2}`
+                });
+            }
+            
+            return steps;
+        }
+
+        function getOperationSymbol(operation) {
+            const symbols = {
+                add: '+',
+                subtract: '−',
+                multiply: '×',
+                divide: '÷'
+            };
+            return symbols[operation] || operation;
+        }
+
+        function displayFractionResults(steps, result, operation) {
+            const container = document.getElementById('fractionResults');
+            container.innerHTML = '';
+            
+            steps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'fraction-visual rounded-lg p-4 shadow-sm mb-4';
+                stepElement.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                            ${index + 1}
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900 mb-2">${step.title}</h4>
+                            <p class="text-gray-600 mb-3">${step.content}</p>
+                            <div class="bg-gray-50 rounded-lg p-3 font-mono text-sm">
+                                ${step.equation}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(stepElement);
+            });
+            
+            // Add final result
+            const finalStep = document.createElement('div');
+            finalStep.className = 'fraction-visual rounded-lg p-4 shadow-sm border-l-4 border-green-500';
+            
+            let resultText = '';
+            if (typeof result === 'object') {
+                resultText = `${result.num}/${result.den}`;
+                if (result.num !== 0) {
+                    const simplified = simplifyFraction(result.num, result.den);
+                    if (simplified.num !== result.num || simplified.den !== result.den) {
+                        resultText += ` = ${simplified.num}/${simplified.den}`;
+                    }
+                }
+            } else {
+                resultText = result.toString();
+            }
+            
+            finalStep.innerHTML = `
+                <div class="flex items-start space-x-4">
+                    <div class="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                        ✓
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-semibold text-gray-900 mb-2">Final Answer</h4>
+                        <div class="bg-white rounded-lg p-4 font-mono text-lg border-2 border-green-200">
+                            ${resultText}
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(finalStep);
+            
+            // Animate steps
+            anime({
+                targets: '.fraction-visual',
+                translateX: [-30, 0],
+                opacity: [0, 1],
+                duration: 500,
+                delay: anime.stagger(200),
+                easing: 'easeOutCubic'
+            });
+        }
+
+        function visualizeFractions(num1, den1, num2, den2) {
+            // Visualize first fraction
+            const visual1 = document.getElementById('fraction1Visual');
+            visual1.innerHTML = '';
+            visual1.style.display = 'grid';
+            visual1.style.gridTemplateColumns = `repeat(${den1}, 1fr)`;
+            visual1.style.gridTemplateRows = `repeat(${den1}, 1fr)`;
+            
+            for (let i = 0; i < den1 * den1; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'border border-gray-300';
+                if (i < num1 * den1) {
+                    cell.style.backgroundColor = '#00bcd4';
+                }
+                visual1.appendChild(cell);
+            }
+            
+            // Visualize second fraction
+            const visual2 = document.getElementById('fraction2Visual');
+            visual2.innerHTML = '';
+            visual2.style.display = 'grid';
+            visual2.style.gridTemplateColumns = `repeat(${den2}, 1fr)`;
+            visual2.style.gridTemplateRows = `repeat(${den2}, 1fr)`;
+            
+            for (let i = 0; i < den2 * den2; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'border border-gray-300';
+                if (i < num2 * den2) {
+                    cell.style.backgroundColor = '#4caf50';
+                }
+                visual2.appendChild(cell);
+            }
+        }
+
+        function findEquivalentFractions() {
+            const num = parseInt(document.getElementById('eqNum').value) || 1;
+            const den = parseInt(document.getElementById('eqDen').value) || 2;
+            
+            const equivalents = [];
+            for (let i = 2; i <= 10; i++) {
+                equivalents.push({ num: num * i, den: den * i });
+            }
+            
+            const container = document.getElementById('equivalentFractions');
+            container.innerHTML = `
+                <h5 class="font-semibold text-gray-800 mb-2">Equivalent fractions for ${num}/${den}:</h5>
+                <div class="flex flex-wrap gap-2">
+                    ${equivalents.map(frac => `
+                        <span class="px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-sm">
+                            ${frac.num}/${frac.den}
+                        </span>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Decimal Functions
+        function calculateDecimals() {
+            const operation = document.getElementById('decimalOperation').value;
+            const decimal1 = parseFloat(document.getElementById('decimal1').value) || 0;
+            const decimal2 = parseFloat(document.getElementById('decimal2').value) || 0;
+            
+            let result, steps;
+            
+            switch (operation) {
+                case 'add':
+                    result = decimal1 + decimal2;
+                    steps = generateDecimalSteps(decimal1, decimal2, 'add');
+                    break;
+                case 'subtract':
+                    result = decimal1 - decimal2;
+                    steps = generateDecimalSteps(decimal1, decimal2, 'subtract');
+                    break;
+                case 'multiply':
+                    result = decimal1 * decimal2;
+                    steps = generateDecimalSteps(decimal1, decimal2, 'multiply');
+                    break;
+                case 'divide':
+                    if (decimal2 === 0) {
+                        alert('Cannot divide by zero!');
+                        return;
+                    }
+                    result = decimal1 / decimal2;
+                    steps = generateDecimalSteps(decimal1, decimal2, 'divide');
+                    break;
+                case 'round':
+                    result = Math.round(decimal1);
+                    steps = generateRoundSteps(decimal1);
+                    break;
+                case 'convert':
+                    result = decimalToFraction(decimal1);
+                    steps = generateConvertSteps(decimal1);
+                    break;
+            }
+            
+            displayDecimalResults(steps, result, operation);
+        }
+
+        function generateDecimalSteps(dec1, dec2, operation) {
+            const steps = [];
+            
+            steps.push({
+                title: "Original Problem",
+                content: `${dec1} ${getOperationSymbol(operation)} ${dec2}`,
+                equation: `${dec1} ${getOperationSymbol(operation)} ${dec2}`
+            });
+            
+            if (operation === 'multiply') {
+                steps.push({
+                    title: "Line up decimal points",
+                    content: "Multiply as if they were whole numbers",
+                    equation: `${dec1 * 100} × ${dec2 * 100} = ${dec1 * dec2 * 10000}`
+                });
+                
+                steps.push({
+                    title: "Count decimal places",
+                    content: "Count total decimal places in both numbers",
+                    equation: `${dec1.toString().split('.')[1]?.length || 0} + ${dec2.toString().split('.')[1]?.length || 0} = ${(dec1 * dec2).toString().split('.')[1]?.length || 0} decimal places`
+                });
+            }
+            
+            return steps;
+        }
+
+        function displayDecimalResults(steps, result, operation) {
+            const container = document.getElementById('decimalResults');
+            container.innerHTML = '';
+            
+            steps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'bg-white rounded-lg p-4 shadow-sm mb-4 border-l-4 border-teal-500';
+                stepElement.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                            ${index + 1}
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900 mb-2">${step.title}</h4>
+                            <p class="text-gray-600 mb-3">${step.content}</p>
+                            <div class="bg-gray-50 rounded-lg p-3 font-mono text-sm">
+                                ${step.equation}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(stepElement);
+            });
+            
+            // Add final result
+            const finalStep = document.createElement('div');
+            finalStep.className = 'bg-green-50 rounded-lg p-4 shadow-sm mb-4 border-l-4 border-green-500';
+            finalStep.innerHTML = `
+                <div class="flex items-start space-x-4">
+                    <div class="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                        ✓
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-semibold text-gray-900 mb-2">Final Answer</h4>
+                        <div class="bg-white rounded-lg p-4 font-mono text-lg border-2 border-green-200">
+                            ${typeof result === 'object' ? `${result.num}/${result.den}` : result}
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(finalStep);
+        }
+
+        function updateDecimalPosition(value) {
+            document.getElementById('decimalValue').textContent = parseFloat(value).toFixed(1);
+            const percentage = (value / 2) * 100;
+            document.getElementById('decimalMarker').style.left = `${percentage}%`;
+        }
+
+        function showPlaceValue() {
+            const decimal = parseFloat(document.getElementById('placeValueInput').value) || 0;
+            const decimalStr = decimal.toString();
+            const parts = decimalStr.split('.');
+            
+            let display = '<div class="grid grid-cols-10 gap-2 text-center text-sm">';
+            
+            // Whole number part
+            const wholeNum = parts[0];
+            const wholeDigits = wholeNum.split('').reverse();
+            
+            wholeDigits.forEach((digit, index) => {
+                const placeValue = Math.pow(10, index);
+                const placeName = getPlaceName(index, 'whole');
+                display += `
+                    <div class="bg-blue-100 rounded p-2">
+                        <div class="font-bold text-blue-600">${digit}</div>
+                        <div class="text-xs text-blue-500">${placeName}</div>
+                    </div>
+                `;
+            });
+            
+            // Decimal point
+            display += '<div class="col-span-1 bg-gray-200 rounded p-2 font-bold">.</div>';
+            
+            // Decimal part
+            if (parts[1]) {
+                const decimalDigits = parts[1].split('');
+                decimalDigits.forEach((digit, index) => {
+                    const placeName = getPlaceName(index + 1, 'decimal');
+                    display += `
+                        <div class="bg-green-100 rounded p-2">
+                            <div class="font-bold text-green-600">${digit}</div>
+                            <div class="text-xs text-green-500">${placeName}</div>
+                        </div>
+                    `;
+                });
+            }
+            
+            display += '</div>';
+            document.getElementById('placeValueDisplay').innerHTML = display;
+        }
+
+        function getPlaceName(position, type) {
+            if (type === 'whole') {
+                const names = ['ones', 'tens', 'hundreds', 'thousands'];
+                return names[position] || '';
+            } else {
+                const names = ['tenths', 'hundredths', 'thousandths'];
+                return names[position - 1] || '';
+            }
+        }
+
+        function decimalToFraction(decimal) {
+            const decimalStr = decimal.toString();
+            if (!decimalStr.includes('.')) {
+                return { num: decimal, den: 1 };
+            }
+            
+            const parts = decimalStr.split('.');
+            const decimalPlaces = parts[1].length;
+            const denominator = Math.pow(10, decimalPlaces);
+            const numerator = parseInt(parts.join(''));
+            
+            return simplifyFraction(numerator, denominator);
+        }
+
+        // Ratio Functions
+        function updateRatioInputs() {
+            const tool = document.getElementById('ratioTool').value;
+            const container = document.getElementById('ratioInputs');
+            
+            switch (tool) {
+                case 'ratio':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Ratio (a:b)</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="number" id="ratioA" class="w-20 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="4">
+                                <span class="text-lg">:</span>
+                                <input type="number" id="ratioB" class="w-20 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="6">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'proportion':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Proportion (a:b = c:x)</label>
+                            <div class="grid grid-cols-4 gap-2 items-center">
+                                <input type="number" id="propA" class="w-16 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="2">
+                                <span class="text-lg">:</span>
+                                <input type="number" id="propB" class="w-16 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="3">
+                                <span class="text-lg">=</span>
+                                <input type="number" id="propC" class="w-16 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="4">
+                                <span class="text-lg">:</span>
+                                <input type="text" id="propX" class="w-16 h-12 text-center border-2 border-gray-300 rounded-lg bg-gray-100" placeholder="x" readonly>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'percentage':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Convert to Percentage</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="number" id="percentageNum" class="w-20 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="3">
+                                <span class="text-lg">/</span>
+                                <input type="number" id="percentageDen" class="w-20 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="4">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'unit-rate':
+                    container.innerHTML = `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Find Unit Rate</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="number" id="rateNum" class="w-20 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="120">
+                                <span class="text-sm">miles</span>
+                                <span class="text-lg">/</span>
+                                <input type="number" id="rateDen" class="w-20 h-12 text-center border-2 border-gray-300 rounded-lg focus:border-teal-500" placeholder="3">
+                                <span class="text-sm">hours</span>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+        }
+
+        function calculateRatios() {
+            const tool = document.getElementById('ratioTool').value;
+            let result, steps;
+            
+            switch (tool) {
+                case 'ratio':
+                    const ratioA = parseInt(document.getElementById('ratioA').value) || 1;
+                    const ratioB = parseInt(document.getElementById('ratioB').value) || 1;
+                    result = simplifyRatio(ratioA, ratioB);
+                    steps = generateRatioSteps(ratioA, ratioB);
+                    break;
+                case 'proportion':
+                    const propA = parseInt(document.getElementById('propA').value) || 1;
+                    const propB = parseInt(document.getElementById('propB').value) || 1;
+                    const propC = parseInt(document.getElementById('propC').value) || 1;
+                    result = solveProportion(propA, propB, propC);
+                    steps = generateProportionSteps(propA, propB, propC, result);
+                    break;
+                case 'percentage':
+                    const percentageNum = parseInt(document.getElementById('percentageNum').value) || 1;
+                    const percentageDen = parseInt(document.getElementById('percentageDen').value) || 1;
+                    result = convertToPercentage(percentageNum, percentageDen);
+                    steps = generatePercentageSteps(percentageNum, percentageDen, result);
+                    break;
+                case 'unit-rate':
+                    const rateNum = parseInt(document.getElementById('rateNum').value) || 1;
+                    const rateDen = parseInt(document.getElementById('rateDen').value) || 1;
+                    result = findUnitRate(rateNum, rateDen);
+                    steps = generateUnitRateSteps(rateNum, rateDen, result);
+                    break;
+            }
+            
+            displayRatioResults(steps, result, tool);
+        }
+
+        function simplifyRatio(a, b) {
+            const gcd = findGCD(a, b);
+            return { a: a / gcd, b: b / gcd };
+        }
+
+        function solveProportion(a, b, c) {
+            return (b * c) / a;
+        }
+
+        function convertToPercentage(num, den) {
+            return ((num / den) * 100).toFixed(2) + '%';
+        }
+
+        function findUnitRate(num, den) {
+            return (num / den).toFixed(2);
+        }
+
+        function displayRatioResults(steps, result, tool) {
+            const container = document.getElementById('ratioResults');
+            container.innerHTML = '';
+            
+            steps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'word-problem-card p-4 rounded-lg shadow-sm mb-4';
+                stepElement.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <div class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                            ${index + 1}
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900 mb-2">${step.title}</h4>
+                            <p class="text-gray-600 mb-3">${step.content}</p>
+                            <div class="bg-gray-50 rounded-lg p-3 font-mono text-sm">
+                                ${step.equation}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(stepElement);
+            });
+            
+            // Add final result
+            const finalStep = document.createElement('div');
+            finalStep.className = 'word-problem-card p-4 rounded-lg shadow-sm mb-4 border-l-4 border-green-500';
+            
+            let resultText = '';
+            if (typeof result === 'object') {
+                resultText = `${result.a}:${result.b}`;
+            } else {
+                resultText = result.toString();
+            }
+            
+            finalStep.innerHTML = `
+                <div class="flex items-start space-x-4">
+                    <div class="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                        ✓
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-semibold text-gray-900 mb-2">Final Answer</h4>
+                        <div class="bg-white rounded-lg p-4 font-mono text-lg border-2 border-green-200">
+                            ${resultText}
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(finalStep);
+        }
+
+        // Algebra Functions
+        function solveAlgebra() {
+            const coeff = parseInt(document.getElementById('coefficient').value) || 1;
+            const operation = document.getElementById('operation').value;
+            const constant = parseInt(document.getElementById('constant').value) || 0;
+            const result = parseInt(document.getElementById('result').value) || 0;
+            
+            let x, steps;
+            
+            // Solve based on operation
+            switch (operation) {
+                case '+':
+                    x = (result - constant) / coeff;
+                    steps = generateAlgebraSteps(coeff, operation, constant, result, x);
+                    break;
+                case '-':
+                    x = (result + constant) / coeff;
+                    steps = generateAlgebraSteps(coeff, operation, constant, result, x);
+                    break;
+                case '×':
+                    x = result / (coeff * constant);
+                    steps = generateAlgebraSteps(coeff, operation, constant, result, x);
+                    break;
+                case '÷':
+                    x = (result * constant) / coeff;
+                    steps = generateAlgebraSteps(coeff, operation, constant, result, x);
+                    break;
+            }
+            
+            displayAlgebraResults(steps, x);
+        }
+
+        function generateAlgebraSteps(coeff, operation, constant, result, x) {
+            const steps = [];
+            
+            steps.push({
+                title: "Original Equation",
+                content: `${coeff}x ${operation} ${constant} = ${result}`,
+                equation: `${coeff}x ${operation} ${constant} = ${result}`
+            });
+            
+            // Step 1: Isolate the term with x
+            if (operation === '+') {
+                steps.push({
+                    title: "Subtract 

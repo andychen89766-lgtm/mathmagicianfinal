@@ -1,0 +1,27 @@
+{
+  "name": "mathmagician",
+  "version": "1.0.0",
+  "description": "Advanced mathematical solver with interactive visualizations",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "build": "echo 'Static site - no build needed'",
+    "deploy": "vercel --prod"
+  },
+  "keywords": [
+    "mathematics",
+    "solver",
+    "calculator",
+    "education",
+    "interactive",
+    "visualization"
+  ],
+  "author": "Math Magician Team",
+  "license": "MIT",
+  "devDependencies": {
+    "vercel": "^28.0.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
